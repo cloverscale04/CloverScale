@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
+import { Footer } from "@/components/footer/Footer";
+import { Navbar } from "@/components/navigation/Navbar";
 import "@/styles/globals.css";
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans",
+});
+
 export const metadata: Metadata = {
-  title: "CloverScale",
-  description: "CloverScale digital agency.",
+  title: "CloverScale — Digital Agency",
+  description:
+    "Building digital experiences and growth strategies that move brands forward.",
 };
 
 export default function RootLayout({
@@ -14,9 +24,13 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+    <html lang="en" className={plusJakarta.variable}>
+      <body className="min-h-screen overflow-x-hidden bg-[#050706] font-sans text-white antialiased">
+        <SmoothScrollProvider>
+          <Navbar />
+          <main>{children}</main>
+          <Footer />
+        </SmoothScrollProvider>
       </body>
     </html>
   );
