@@ -64,4 +64,4 @@ export const LEGAL_LINKS = [
   { label: "Terms & Conditions", href: "/#terms-and-conditions" },
 ] as const;
 
-export const PLACEHOLDER_EMAIL = "contact@cloverscale.placeholder";
+export const PLACEHOLDER_EMAIL = "connect@cloverscale.in";
