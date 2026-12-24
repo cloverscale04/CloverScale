@@ -16,3 +16,32 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: clip;
 }
+
+@keyframes cloverscale-spin-3d {
+  0% {
+    transform: rotateX(6deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(-6deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(6deg) rotateY(360deg);
+  }
+}
+
+.footer-logo-3d {
+  transform-style: preserve-3d;
+  animation: cloverscale-spin-3d 10s linear infinite;
+  will-change: transform;
+}
+
+.group:hover .footer-logo-3d {
+  animation-duration: 4.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-logo-3d {
+    animation: none;
+    transform: none;
+  }
+}
