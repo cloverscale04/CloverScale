@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import {
@@ -7,6 +6,7 @@ import {
   PLACEHOLDER_EMAIL,
   SERVICES_LIST,
 } from "@/data/navigation";
+import { FooterLogo3D } from "./FooterLogo3D";
 import { FooterSpotlight } from "./FooterSpotlight";
 
 function InstagramIcon() {
@@ -83,19 +83,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Column 1 — Brand */}
           <div data-footer-reveal className="lg:col-span-4 lg:pr-6">
-            <Link
-              href="/"
-              aria-label="CloverScale Home"
-              className="inline-block overflow-hidden rounded-2xl bg-[#f6f6f6] p-2.5 shadow-sm ring-1 ring-white/15 transition-transform duration-200 hover:scale-[1.02]"
-            >
-              <Image
-                src="/images/brand/logo.png"
-                alt="CloverScale"
-                width={1536}
-                height={1024}
-                className="h-14 w-auto object-contain sm:h-16"
-              />
-            </Link>
+            <FooterLogo3D />
 
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-[#9fb3a7]">
               Building digital experiences and growth strategies that move
