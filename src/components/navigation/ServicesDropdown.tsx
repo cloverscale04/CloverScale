@@ -37,11 +37,12 @@ export function ServicesDropdown({
   if (variant === "mobile") {
     return (
       <div
+        aria-hidden={!isOpen}
         className={cn(
-          "grid transition-all duration-300 ease-out",
+          "grid transition-all duration-300 ease-out motion-reduce:transition-none",
           isOpen
-            ? "grid-rows-[1fr] opacity-100"
-            : "grid-rows-[0fr] opacity-0 pointer-events-none",
+            ? "visible grid-rows-[1fr] opacity-100"
+            : "invisible grid-rows-[0fr] opacity-0 pointer-events-none",
         )}
       >
         <div className="overflow-hidden">
@@ -56,7 +57,7 @@ export function ServicesDropdown({
                   key={service.title}
                   href={service.href}
                   onClick={onClose}
-                  className="flex items-start gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/10"
+                  className="flex items-start gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
                 >
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-300">
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -82,11 +83,12 @@ export function ServicesDropdown({
     <div
       role="menu"
       aria-label="What We Do"
+      aria-hidden={!isOpen}
       className={cn(
-        "absolute left-1/2 top-full z-50 w-[440px] -translate-x-1/2 pt-3 transition-all duration-200 ease-out",
+        "absolute left-1/2 top-full z-50 w-[440px] max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-3 transition-all duration-200 ease-out motion-reduce:transition-none",
         isOpen
-          ? "pointer-events-auto translate-y-0 opacity-100"
-          : "pointer-events-none -translate-y-1.5 opacity-0",
+          ? "visible pointer-events-auto translate-y-0 opacity-100"
+          : "invisible pointer-events-none -translate-y-1.5 opacity-0",
       )}
     >
       <div className="overflow-hidden rounded-2xl border border-black/8 bg-white/95 p-3 shadow-[0_20px_50px_rgba(5,12,9,0.22)] backdrop-blur-xl">
@@ -106,9 +108,9 @@ export function ServicesDropdown({
                 href={service.href}
                 role="menuitem"
                 onClick={onClose}
-                className="group flex items-center gap-3.5 rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-emerald-950/[0.05]"
+                className="group flex items-center gap-3.5 rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-emerald-950/[0.05] focus-visible:bg-emerald-950/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/50 motion-reduce:transition-none"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-900/10 bg-emerald-50/90 text-emerald-800 transition-colors duration-150 group-hover:border-emerald-700/20 group-hover:bg-emerald-700 group-hover:text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-900/10 bg-emerald-50/90 text-emerald-800 transition-colors duration-150 group-hover:border-emerald-700/20 group-hover:bg-emerald-700 group-hover:text-white group-focus-visible:border-emerald-700/20 group-focus-visible:bg-emerald-700 group-focus-visible:text-white motion-reduce:transition-none">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
 
@@ -116,7 +118,7 @@ export function ServicesDropdown({
                   <span className="flex items-center justify-between gap-2 text-sm font-semibold text-neutral-900">
                     <span>{service.title}</span>
                     <ArrowUpRight
-                      className="h-3.5 w-3.5 -translate-x-1 text-emerald-700 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
+                      className="h-3.5 w-3.5 shrink-0 -translate-x-1 text-emerald-700 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
                       aria-hidden="true"
                     />
                   </span>
