@@ -38,6 +38,25 @@ export function Navbar() {
   const triggerRefs = useRef<Partial<Record<DropdownKey, HTMLButtonElement | null>>>({});
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const indicatorShownRef = useRef(false);
+  const springRef = useRef({
+    left: 0,
+    right: 0,
+    leftVel: 0,
+    rightVel: 0,
+    targetLeft: 0,
+    targetRight: 0,
+    movingRight: true,
+    kLead: 300,
+    zetaLead: 0.72,
+    kTrail: 185,
+    zetaTrail: 0.78,
+    maxLeadOver: 6,
+    maxTrailOver: 6,
+    opacity: 0,
+    targetOpacity: 0,
+    lastMoveTime: 0,
+    tickerActive: false,
+  });
   const hoveredLabelRef = useRef<string | null>(null);
   const openDropdownRef = useRef<DropdownKey | null>(null);
 
@@ -58,53 +77,285 @@ export function Navbar() {
     }
   }, []);
 
-  const moveIndicatorTo = useCallback((label: string) => {
+  const applyIndicator = useCallback(() => {
     const el = indicatorRef.current;
-    const item = itemRefs.current[label];
-    if (!el || !item) return;
+    if (!el) return;
+
+    const s = springRef.current;
+    const renderLeft = Math.min(s.left, s.right);
+    const width = Math.max(0, Math.abs(s.right - s.left));
+    const baseWidth = Math.max(1, s.targetRight - s.targetLeft);
+    const stretchRatio = (width - baseWidth) / baseWidth;
+
+    // Stretch thin horizontally while flying; subtly bulge vertically during impact squash.
+    const scaleY =
+      stretchRatio >= 0
+        ? 1 - Math.min(0.11, stretchRatio * 0.055)
+        : 1 + Math.min(0.08, -stretchRatio * 0.16);
+
+    el.style.transform = `translate3d(${renderLeft.toFixed(2)}px, 0, 0) scaleY(${scaleY.toFixed(3)})`;
+    el.style.width = `${width.toFixed(2)}px`;
+    el.style.opacity = s.opacity.toFixed(3);
+  }, []);
+
+  const stepSpringRef = useRef<(() => void) | null>(null);
+
+  const stopSpringTicker = useCallback(() => {
+    const s = springRef.current;
+    if (s.tickerActive && stepSpringRef.current) {
+      gsap.ticker.remove(stepSpringRef.current);
+      s.tickerActive = false;
+    }
+  }, []);
+
+  const ensureSpringTicker = useCallback(() => {
+    const s = springRef.current;
+    if (s.tickerActive) return;
+
+    if (!stepSpringRef.current) {
+      stepSpringRef.current = () => {
+        const sp = springRef.current;
+        const frameDt = Math.min(0.032, gsap.ticker.deltaRatio(60) / 60);
+        const steps = Math.max(1, Math.ceil(frameDt / 0.008));
+        const dt = frameDt / steps;
+
+        const kL = sp.movingRight ? sp.kTrail : sp.kLead;
+        const zL = sp.movingRight ? sp.zetaTrail : sp.zetaLead;
+        const kR = sp.movingRight ? sp.kLead : sp.kTrail;
+        const zR = sp.movingRight ? sp.zetaLead : sp.zetaTrail;
+        const cL = 2 * zL * Math.sqrt(kL);
+        const cR = 2 * zR * Math.sqrt(kR);
+
+        for (let i = 0; i < steps; i++) {
+          sp.leftVel += (kL * (sp.targetLeft - sp.left) - cL * sp.leftVel) * dt;
+          sp.left += sp.leftVel * dt;
+
+          sp.rightVel +=
+            (kR * (sp.targetRight - sp.right) - cR * sp.rightVel) * dt;
+          sp.right += sp.rightVel * dt;
+
+          // Cushion overshoot within safe bounds without killing the rebound feel.
+          if (sp.movingRight) {
+            const leadMax = sp.targetRight + sp.maxLeadOver;
+            if (sp.right > leadMax) {
+              sp.right = leadMax;
+              if (sp.rightVel > 0) sp.rightVel *= 0.2;
+            }
+            const trailMax = sp.targetLeft + sp.maxTrailOver;
+            if (sp.left > trailMax) {
+              sp.left = trailMax;
+              if (sp.leftVel > 0) sp.leftVel *= 0.2;
+            }
+          } else {
+            const leadMin = sp.targetLeft - sp.maxLeadOver;
+            if (sp.left < leadMin) {
+              sp.left = leadMin;
+              if (sp.leftVel < 0) sp.leftVel *= 0.2;
+            }
+            const trailMin = sp.targetRight - sp.maxTrailOver;
+            if (sp.right < trailMin) {
+              sp.right = trailMin;
+              if (sp.rightVel < 0) sp.rightVel *= 0.2;
+            }
+          }
+        }
+
+        const fadeRate = sp.targetOpacity > sp.opacity ? 16 : 11;
+        sp.opacity +=
+          (sp.targetOpacity - sp.opacity) * (1 - Math.exp(-fadeRate * frameDt));
+
+        const edgesSettled =
+          Math.abs(sp.left - sp.targetLeft) < 0.08 &&
+          Math.abs(sp.right - sp.targetRight) < 0.08 &&
+          Math.abs(sp.leftVel) < 0.5 &&
+          Math.abs(sp.rightVel) < 0.5;
+        const opacitySettled = Math.abs(sp.opacity - sp.targetOpacity) < 0.005;
+
+        if (edgesSettled) {
+          sp.left = sp.targetLeft;
+          sp.right = sp.targetRight;
+          sp.leftVel = 0;
+          sp.rightVel = 0;
+        }
+        if (opacitySettled) {
+          sp.opacity = sp.targetOpacity;
+        }
+
+        applyIndicator();
+
+        if (edgesSettled && opacitySettled && stepSpringRef.current) {
+          gsap.ticker.remove(stepSpringRef.current);
+          sp.tickerActive = false;
+        }
+      };
+    }
+
+    gsap.ticker.add(stepSpringRef.current);
+    s.tickerActive = true;
+  }, [applyIndicator]);
+
+  const snapIndicatorTo = useCallback(
+    (label: string, opacity = 1) => {
+      const item = itemRefs.current[label];
+      if (!item) return;
+
+      stopSpringTicker();
+      const targetLeft = item.offsetLeft;
+      const targetWidth = item.offsetWidth;
+      const s = springRef.current;
+      s.left = targetLeft;
+      s.right = targetLeft + targetWidth;
+      s.leftVel = 0;
+      s.rightVel = 0;
+      s.targetLeft = targetLeft;
+      s.targetRight = targetLeft + targetWidth;
+      s.opacity = opacity;
+      s.targetOpacity = opacity;
+      indicatorShownRef.current = opacity > 0;
+      applyIndicator();
+    },
+    [applyIndicator, stopSpringTicker],
+  );
+
+  const moveIndicatorTo = useCallback(
+    (label: string) => {
+      const el = indicatorRef.current;
+      const item = itemRefs.current[label];
+      if (!el || !item) return;
+
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const targetLeft = item.offsetLeft;
+      const targetWidth = item.offsetWidth;
+      const targetRight = targetLeft + targetWidth;
+
+      if (prefersReducedMotion) {
+        snapIndicatorTo(label, 1);
+        return;
+      }
+
+      const s = springRef.current;
+      const now = performance.now();
+      const wasHidden = !indicatorShownRef.current && s.opacity <= 0.08;
+
+      if (wasHidden) {
+        // First appearance: anchor under hovered item and smoothly reveal.
+        s.left = targetLeft;
+        s.right = targetRight;
+        s.leftVel = 0;
+        s.rightVel = 0;
+        s.targetLeft = targetLeft;
+        s.targetRight = targetRight;
+        s.targetOpacity = 1;
+        s.lastMoveTime = now;
+        indicatorShownRef.current = true;
+        applyIndicator();
+        ensureSpringTicker();
+        return;
+      }
+
+      // Measure hover travel speed and distance to scale momentum, overshoot, and recoil.
+      const currentCenter = (s.left + s.right) * 0.5;
+      const targetCenter = (targetLeft + targetRight) * 0.5;
+      const distance = Math.abs(targetCenter - currentCenter);
+
+      if (distance < 1) {
+        s.targetLeft = targetLeft;
+        s.targetRight = targetRight;
+        s.targetOpacity = 1;
+        s.lastMoveTime = now;
+        indicatorShownRef.current = true;
+        ensureSpringTicker();
+        return;
+      }
+
+      const movingRight = targetCenter > currentCenter;
+      const elapsed = s.lastMoveTime
+        ? Math.max(0.035, (now - s.lastMoveTime) / 1000)
+        : 0.4;
+      const cursorSpeed = distance / elapsed;
+
+      const speedFactor = Math.max(0, Math.min(1, (cursorSpeed - 120) / 1400));
+      const distanceFactor = Math.max(0, Math.min(1, distance / 320));
+      const momentum = Math.max(
+        0,
+        Math.min(1, speedFactor * 0.65 + distanceFactor * 0.45),
+      );
+
+      s.targetLeft = targetLeft;
+      s.targetRight = targetRight;
+      s.movingRight = movingRight;
+      s.targetOpacity = 1;
+      s.lastMoveTime = now;
+
+      // Underdamped leading spring shoots past destination; softer trailing spring
+      // lags during approach, then catches up to create subtle impact squash & recoil.
+      s.kLead = 300 + momentum * 80;
+      s.zetaLead = 0.72 - momentum * 0.22;
+      s.kTrail = 185 + momentum * 30;
+      s.zetaTrail = 0.78 - momentum * 0.12;
+      s.maxLeadOver = 5 + momentum * 9;
+      s.maxTrailOver = Math.min(s.maxLeadOver, targetWidth * 0.14);
+
+      // Preserve existing velocity when retargeting mid-flight and add a subtle directional kick.
+      const kick = 40 + momentum * 190;
+      const maxVel = 1800;
+      if (movingRight) {
+        s.rightVel = Math.max(-maxVel, Math.min(maxVel, s.rightVel + kick));
+        s.leftVel = Math.max(-maxVel, Math.min(maxVel, s.leftVel + kick * 0.2));
+      } else {
+        s.leftVel = Math.max(-maxVel, Math.min(maxVel, s.leftVel - kick));
+        s.rightVel = Math.max(
+          -maxVel,
+          Math.min(maxVel, s.rightVel - kick * 0.2),
+        );
+      }
+
+      indicatorShownRef.current = true;
+      ensureSpringTicker();
+    },
+    [applyIndicator, ensureSpringTicker, snapIndicatorTo],
+  );
+
+  const hideIndicator = useCallback(() => {
+    const el = indicatorRef.current;
+    if (!el) return;
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const left = item.offsetLeft;
-    const width = item.offsetWidth;
+    indicatorShownRef.current = false;
+    const s = springRef.current;
 
-    if (!indicatorShownRef.current || prefersReducedMotion) {
-      el.style.transition = "none";
-      el.style.transform = `translate3d(${left}px, 0, 0)`;
-      el.style.width = `${width}px`;
-      void el.offsetWidth;
-      el.style.transition = "";
-      el.style.opacity = "1";
-    } else {
-      el.style.transform = `translate3d(${left}px, 0, 0)`;
-      el.style.width = `${width}px`;
-      el.style.opacity = "1";
+    if (prefersReducedMotion) {
+      stopSpringTicker();
+      s.opacity = 0;
+      s.targetOpacity = 0;
+      s.leftVel = 0;
+      s.rightVel = 0;
+      applyIndicator();
+      return;
     }
 
-    indicatorShownRef.current = true;
-  }, []);
-
-  const hideIndicator = useCallback(() => {
-    const el = indicatorRef.current;
-    if (!el) return;
-    el.style.opacity = "0";
-    indicatorShownRef.current = false;
-  }, []);
+    s.targetOpacity = 0;
+    ensureSpringTicker();
+  }, [applyIndicator, ensureSpringTicker, stopSpringTicker]);
 
   const syncIndicatorFallback = useCallback(() => {
     if (hoveredLabelRef.current) {
-      moveIndicatorTo(hoveredLabelRef.current);
+      snapIndicatorTo(hoveredLabelRef.current, 1);
       return;
     }
     const activeDropdown = openDropdownRef.current;
     if (activeDropdown) {
-      moveIndicatorTo(DROPDOWN_LABELS[activeDropdown]);
+      snapIndicatorTo(DROPDOWN_LABELS[activeDropdown], 1);
       return;
     }
     hideIndicator();
-  }, [hideIndicator, moveIndicatorTo]);
+  }, [hideIndicator, snapIndicatorTo]);
 
   useGSAP(
     () => {
@@ -167,17 +418,32 @@ export function Navbar() {
       syncIndicatorFallback();
     };
 
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && listRef.current
+        ? new ResizeObserver(() => {
+            if (hoveredLabelRef.current || openDropdownRef.current) {
+              syncIndicatorFallback();
+            }
+          })
+        : null;
+
+    if (resizeObserver && listRef.current) {
+      resizeObserver.observe(listRef.current);
+    }
+
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
       clearCloseTimer();
+      stopSpringTicker();
+      resizeObserver?.disconnect();
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("resize", onResize);
     };
-  }, [clearCloseTimer, hideIndicator, syncIndicatorFallback]);
+  }, [clearCloseTimer, hideIndicator, stopSpringTicker, syncIndicatorFallback]);
 
   const openDropdownMenu = (key: DropdownKey) => {
     clearCloseTimer();
@@ -371,7 +637,7 @@ export function Navbar() {
           onMouseLeave={handleListMouseLeave}
           className="relative hidden items-center gap-1 lg:flex"
         >
-          {/* Single shared Codeforces-inspired sliding highlight */}
+          {/* Single shared Codeforces-inspired GSAP elastic hover pill */}
           <span
             ref={indicatorRef}
             aria-hidden="true"
@@ -379,10 +645,11 @@ export function Navbar() {
               opacity: 0,
               width: 0,
               transform: "translate3d(0, 0, 0)",
+              transformOrigin: "center",
             }}
-            className="pointer-events-none absolute inset-y-0 left-0 z-0 rounded-full bg-white/[0.11] ring-1 ring-white/10 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            className="pointer-events-none absolute inset-y-0 left-0 z-0 rounded-full bg-white/[0.11] ring-1 ring-white/10 will-change-[transform,width,opacity]"
           >
-            <span className="absolute bottom-1 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-emerald-400/85" />
+            <span className="absolute bottom-1 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-emerald-400/80" />
           </span>
 
           {NAV_LINKS.map((item) => {
