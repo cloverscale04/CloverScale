@@ -23,6 +23,54 @@ const DROPDOWN_LABELS: Record<DropdownKey, string> = {
   contact: "Contact Us",
 };
 
+function getActiveNavLabel(pathname: string, hash: string): string | null {
+  const normalizedPath =
+    pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const normalizedHash = hash.toLowerCase();
+
+  // Match dedicated non-root routes (including nested paths) first.
+  for (const item of NAV_LINKS) {
+    if (item.href === "/" || item.href.startsWith("/#")) continue;
+    const itemPath = item.href.replace(/\/+$/, "");
+    if (
+      normalizedPath === itemPath ||
+      normalizedPath.startsWith(`${itemPath}/`)
+    ) {
+      return item.label;
+    }
+  }
+
+  // Handle section/hash navigation on the homepage (e.g. "/#about", "/#service-*").
+  if (normalizedPath === "/") {
+    if (normalizedHash) {
+      if (normalizedHash.startsWith("#service-")) {
+        return "Services";
+      }
+      const matchedHash = NAV_LINKS.find(
+        (item) =>
+          item.href.startsWith("/#") &&
+          item.href.slice(1).toLowerCase() === normalizedHash,
+      );
+      if (matchedHash) return matchedHash.label;
+    }
+    return "Home";
+  }
+
+  // Match dedicated routes mirroring hash targets (e.g. "/about", "/portfolio/case-1").
+  for (const item of NAV_LINKS) {
+    if (!item.href.startsWith("/#")) continue;
+    const segment = item.href.slice(2).toLowerCase();
+    if (
+      normalizedPath === `/${segment}` ||
+      normalizedPath.startsWith(`/${segment}/`)
+    ) {
+      return item.label;
+    }
+  }
+
+  return null;
+}
+
 /**
  * Floating centered agency navbar with scroll glassmorphism,
  * fluid Codeforces-inspired sliding hover indicator, interactive
@@ -59,16 +107,34 @@ export function Navbar() {
   });
   const hoveredLabelRef = useRef<string | null>(null);
   const openDropdownRef = useRef<DropdownKey | null>(null);
+  const activeLabelRef = useRef<string | null>(null);
+  const hasInitializedActiveRef = useRef(false);
 
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeHash, setActiveHash] = useState("");
   const [openDropdown, setOpenDropdown] = useState<DropdownKey | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileOpenDropdown, setMobileOpenDropdown] =
     useState<DropdownKey | null>(null);
 
+  const activeLabel = getActiveNavLabel(pathname, activeHash);
+
   useEffect(() => {
     openDropdownRef.current = openDropdown;
   }, [openDropdown]);
+
+  useEffect(() => {
+    activeLabelRef.current = activeLabel;
+  }, [activeLabel]);
+
+  useEffect(() => {
+    const syncHash = () => {
+      setActiveHash(window.location.hash);
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [pathname]);
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current) {
@@ -344,18 +410,55 @@ export function Navbar() {
     ensureSpringTicker();
   }, [applyIndicator, ensureSpringTicker, stopSpringTicker]);
 
-  const syncIndicatorFallback = useCallback(() => {
-    if (hoveredLabelRef.current) {
-      snapIndicatorTo(hoveredLabelRef.current, 1);
-      return;
+  const returnIndicatorToRest = useCallback(() => {
+    const restLabel =
+      hoveredLabelRef.current ??
+      (openDropdownRef.current
+        ? DROPDOWN_LABELS[openDropdownRef.current]
+        : null) ??
+      activeLabelRef.current;
+
+    if (restLabel) {
+      moveIndicatorTo(restLabel);
+    } else {
+      hideIndicator();
     }
-    const activeDropdown = openDropdownRef.current;
-    if (activeDropdown) {
-      snapIndicatorTo(DROPDOWN_LABELS[activeDropdown], 1);
+  }, [hideIndicator, moveIndicatorTo]);
+
+  const syncIndicatorFallback = useCallback(() => {
+    const restLabel =
+      hoveredLabelRef.current ??
+      (openDropdownRef.current
+        ? DROPDOWN_LABELS[openDropdownRef.current]
+        : null) ??
+      activeLabelRef.current;
+
+    if (restLabel) {
+      snapIndicatorTo(restLabel, 1);
       return;
     }
     hideIndicator();
   }, [hideIndicator, snapIndicatorTo]);
+
+  useEffect(() => {
+    if (!hasInitializedActiveRef.current) {
+      hasInitializedActiveRef.current = true;
+      if (activeLabel) {
+        snapIndicatorTo(activeLabel, 1);
+      }
+      return;
+    }
+
+    if (hoveredLabelRef.current || openDropdownRef.current) {
+      return;
+    }
+
+    if (activeLabel) {
+      moveIndicatorTo(activeLabel);
+    } else {
+      hideIndicator();
+    }
+  }, [activeLabel, hideIndicator, moveIndicatorTo, snapIndicatorTo]);
 
   useGSAP(
     () => {
@@ -389,13 +492,14 @@ export function Navbar() {
       if (e.key === "Escape") {
         const previousDropdown = openDropdownRef.current;
         clearCloseTimer();
+        openDropdownRef.current = null;
         setOpenDropdown(null);
         setMobileMenuOpen(false);
         setMobileOpenDropdown(null);
         if (previousDropdown) {
           triggerRefs.current[previousDropdown]?.focus();
         } else if (!hoveredLabelRef.current) {
-          hideIndicator();
+          returnIndicatorToRest();
         }
       }
     };
@@ -406,11 +510,12 @@ export function Navbar() {
         !headerRef.current.contains(e.target as Node)
       ) {
         clearCloseTimer();
+        openDropdownRef.current = null;
         setOpenDropdown(null);
         setMobileMenuOpen(false);
         setMobileOpenDropdown(null);
         hoveredLabelRef.current = null;
-        hideIndicator();
+        returnIndicatorToRest();
       }
     };
 
@@ -421,7 +526,11 @@ export function Navbar() {
     const resizeObserver =
       typeof ResizeObserver !== "undefined" && listRef.current
         ? new ResizeObserver(() => {
-            if (hoveredLabelRef.current || openDropdownRef.current) {
+            if (
+              hoveredLabelRef.current ||
+              openDropdownRef.current ||
+              activeLabelRef.current
+            ) {
               syncIndicatorFallback();
             }
           })
@@ -443,7 +552,12 @@ export function Navbar() {
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("resize", onResize);
     };
-  }, [clearCloseTimer, hideIndicator, stopSpringTicker, syncIndicatorFallback]);
+  }, [
+    clearCloseTimer,
+    returnIndicatorToRest,
+    stopSpringTicker,
+    syncIndicatorFallback,
+  ]);
 
   const openDropdownMenu = (key: DropdownKey) => {
     clearCloseTimer();
@@ -461,10 +575,10 @@ export function Navbar() {
         openDropdownRef.current = null;
         setOpenDropdown(null);
       }
-      if (next === null && !hoveredLabelRef.current) {
-        hideIndicator();
-      } else if (next) {
+      if (next) {
         moveIndicatorTo(DROPDOWN_LABELS[next]);
+      } else if (!hoveredLabelRef.current) {
+        returnIndicatorToRest();
       }
     }, 140);
   };
@@ -474,7 +588,7 @@ export function Navbar() {
     openDropdownRef.current = null;
     setOpenDropdown(null);
     if (!hoveredLabelRef.current) {
-      hideIndicator();
+      returnIndicatorToRest();
     }
   };
 
@@ -483,7 +597,7 @@ export function Navbar() {
     if (openDropdownRef.current) {
       moveIndicatorTo(DROPDOWN_LABELS[openDropdownRef.current]);
     } else {
-      hideIndicator();
+      returnIndicatorToRest();
     }
   };
 
@@ -495,9 +609,15 @@ export function Navbar() {
     if (nextFocused && e.currentTarget.contains(nextFocused)) {
       return;
     }
-    setOpenDropdown((current) => (current === key ? null : current));
-    if (!hoveredLabelRef.current && (!nextFocused || !listRef.current?.contains(nextFocused))) {
-      hideIndicator();
+    if (openDropdownRef.current === key) {
+      openDropdownRef.current = null;
+      setOpenDropdown(null);
+    }
+    if (
+      !hoveredLabelRef.current &&
+      (!nextFocused || !listRef.current?.contains(nextFocused))
+    ) {
+      returnIndicatorToRest();
     }
   };
 
@@ -619,6 +739,7 @@ export function Navbar() {
         <Link
           href="/"
           aria-label="CloverScale Home"
+          onClick={() => setActiveHash("")}
           className="group relative flex shrink-0 items-center rounded-xl bg-white/95 px-2.5 py-1 shadow-sm ring-1 ring-black/5 transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none"
         >
           <Image
@@ -637,7 +758,7 @@ export function Navbar() {
           onMouseLeave={handleListMouseLeave}
           className="relative hidden items-center gap-1 lg:flex"
         >
-          {/* Single shared Codeforces-inspired GSAP elastic hover pill */}
+          {/* Single shared Codeforces-inspired GSAP elastic active & hover pill */}
           <span
             ref={indicatorRef}
             aria-hidden="true"
@@ -647,13 +768,11 @@ export function Navbar() {
               transform: "translate3d(0, 0, 0)",
               transformOrigin: "center",
             }}
-            className="pointer-events-none absolute inset-y-0 left-0 z-0 rounded-full bg-white/[0.11] ring-1 ring-white/10 will-change-[transform,width,opacity]"
-          >
-            <span className="absolute bottom-1 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-emerald-400/80" />
-          </span>
+            className="pointer-events-none absolute inset-y-0 left-0 z-0 rounded-full bg-white/[0.13] ring-1 ring-white/12 will-change-[transform,width,opacity]"
+          />
 
           {NAV_LINKS.map((item) => {
-            const isActive = item.href === "/" ? pathname === "/" : false;
+            const isActive = activeLabel === item.label;
             const dropdownKey = item.dropdown;
 
             if (dropdownKey) {
@@ -675,6 +794,14 @@ export function Navbar() {
                   }}
                   onBlur={(e) => handleDropdownBlur(dropdownKey, e)}
                   onKeyDown={(e) => handleMenuKeyDown(dropdownKey, e)}
+                  onClick={(e) => {
+                    const anchor = (e.target as HTMLElement | null)?.closest("a");
+                    const href = anchor?.getAttribute("href");
+                    if (href && (href.startsWith("/#") || href.startsWith("#"))) {
+                      const hashIndex = href.indexOf("#");
+                      setActiveHash(href.slice(hashIndex));
+                    }
+                  }}
                 >
                   <button
                     ref={(el) => {
@@ -683,6 +810,7 @@ export function Navbar() {
                     type="button"
                     aria-expanded={isOpen}
                     aria-haspopup="menu"
+                    aria-current={isActive ? "page" : undefined}
                     onFocus={() => moveIndicatorTo(item.label)}
                     onClick={() => {
                       if (isOpen) {
@@ -694,7 +822,7 @@ export function Navbar() {
                     onKeyDown={(e) => handleTriggerKeyDown(dropdownKey, e)}
                     className={cn(
                       "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
-                      isOpen
+                      isOpen || isActive
                         ? "text-white"
                         : "text-white/85 hover:text-white",
                     )}
@@ -735,11 +863,16 @@ export function Navbar() {
               >
                 <Link
                   href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => {
+                    const hashIndex = item.href.indexOf("#");
+                    setActiveHash(hashIndex >= 0 ? item.href.slice(hashIndex) : "");
+                  }}
                   onFocus={() => moveIndicatorTo(item.label)}
                   onBlur={(e) => {
                     const next = e.relatedTarget as Node | null;
                     if (!next || !listRef.current?.contains(next)) {
-                      hideIndicator();
+                      returnIndicatorToRest();
                     }
                   }}
                   className={cn(
@@ -750,12 +883,6 @@ export function Navbar() {
                   )}
                 >
                   <span>{item.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-1 left-1/2 h-1 w-4 -translate-x-1/2 rounded-full bg-emerald-400"
-                    />
-                  )}
                 </Link>
               </li>
             );
@@ -815,22 +942,38 @@ export function Navbar() {
       >
         <div className="space-y-1 p-4">
           {NAV_LINKS.map((item) => {
-            const isActive = item.href === "/" ? pathname === "/" : false;
+            const isActive = activeLabel === item.label;
             const dropdownKey = item.dropdown;
 
             if (dropdownKey) {
               const isOpen = mobileOpenDropdown === dropdownKey;
               return (
-                <div key={item.label}>
+                <div
+                  key={item.label}
+                  onClick={(e) => {
+                    const anchor = (e.target as HTMLElement | null)?.closest("a");
+                    const href = anchor?.getAttribute("href");
+                    if (href && (href.startsWith("/#") || href.startsWith("#"))) {
+                      const hashIndex = href.indexOf("#");
+                      setActiveHash(href.slice(hashIndex));
+                    }
+                  }}
+                >
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() =>
                       setMobileOpenDropdown((prev) =>
                         prev === dropdownKey ? null : dropdownKey,
                       )
                     }
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                      isActive
+                        ? "bg-white/[0.12] text-white"
+                        : "text-white/90 hover:bg-white/10",
+                    )}
                   >
                     <span>{item.label}</span>
                     <ChevronDown
@@ -852,24 +995,21 @@ export function Navbar() {
               <Link
                 key={item.label}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => {
+                  const hashIndex = item.href.indexOf("#");
+                  setActiveHash(hashIndex >= 0 ? item.href.slice(hashIndex) : "");
                   setMobileOpenDropdown(null);
                   setMobileMenuOpen(false);
                 }}
                 className={cn(
                   "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
                   isActive
-                    ? "bg-emerald-500/15 text-emerald-300"
+                    ? "bg-white/[0.12] text-white"
                     : "text-white/85 hover:bg-white/10 hover:text-white",
                 )}
               >
                 <span>{item.label}</span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-                  />
-                )}
               </Link>
             );
           })}
