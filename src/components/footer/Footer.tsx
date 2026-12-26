@@ -46,7 +46,7 @@ export function Footer() {
           <div data-footer-reveal className="lg:col-span-4 lg:pr-6">
             <FooterLogo3D />
 
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-[#9fb3a7]">
+            <p className="mt-5 max-w-xs text-[13px] font-normal leading-relaxed text-[#9fb3a7]">
               Building digital experiences and growth strategies that move
               brands forward.
             </p>
@@ -54,7 +54,7 @@ export function Footer() {
 
           {/* Column 2 — Quick Links */}
           <div data-footer-reveal className="lg:col-span-2">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300/85">
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300/85">
               Quick Links
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -62,7 +62,7 @@ export function Footer() {
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-sm text-[#c7d4cc] transition-colors duration-200 hover:text-emerald-300"
+                    className="text-[13px] font-normal text-[#c7d4cc] transition-colors duration-200 hover:text-emerald-300"
                   >
                     {item.label}
                   </Link>
@@ -73,7 +73,7 @@ export function Footer() {
 
           {/* Column 3 — Our Services */}
           <div data-footer-reveal className="lg:col-span-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300/85">
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300/85">
               Our Services
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -81,7 +81,7 @@ export function Footer() {
                 <li key={service.title}>
                   <Link
                     href={service.href}
-                    className="text-sm text-[#c7d4cc] transition-colors duration-200 hover:text-emerald-300"
+                    className="text-[13px] font-normal text-[#c7d4cc] transition-colors duration-200 hover:text-emerald-300"
                   >
                     {service.title}
                   </Link>
@@ -92,7 +92,7 @@ export function Footer() {
 
           {/* Column 4 — Connect With Us */}
           <div data-footer-reveal className="lg:col-span-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300/85">
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300/85">
               Connect With Us
             </h2>
 

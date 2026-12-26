@@ -820,7 +820,7 @@ export function Navbar() {
                         setActiveHash("");
                       }}
                       className={cn(
-                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
                         isOpen || isActive
                           ? "text-white"
                           : "text-white/85 hover:text-white",
@@ -856,7 +856,7 @@ export function Navbar() {
                       }}
                       onKeyDown={(e) => handleTriggerKeyDown(dropdownKey, e)}
                       className={cn(
-                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
                         isOpen || isActive
                           ? "text-white"
                           : "text-white/85 hover:text-white",
@@ -912,7 +912,7 @@ export function Navbar() {
                     }
                   }}
                   className={cn(
-                    "relative inline-flex items-center rounded-full px-3.5 py-2 text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                    "relative inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
                     isActive
                       ? "text-white"
                       : "text-white/80 hover:text-white",
@@ -931,9 +931,9 @@ export function Navbar() {
             href="/#account"
             aria-label="Account"
             title="Account"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-white/90 transition-colors duration-200 hover:bg-emerald-500/15 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-400/20 bg-[#071C13]/75 text-white/90 backdrop-blur-xl transition-colors duration-200 hover:bg-[#0B2A1C] hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none"
           >
-            <User className="h-[18px] w-[18px]" aria-hidden="true" />
+            <User className="h-4 w-4" aria-hidden="true" />
           </Link>
 
           <button

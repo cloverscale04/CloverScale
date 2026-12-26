@@ -9,12 +9,15 @@ const HEADING_LINES = [
   "Scale beyond expectation.",
 ] as const;
 
-const SUPPORTING_TAGLINE =
-  "Technology with a purpose. Growth with a plan. Digital solutions made for what's next.";
+const TAGLINE_PHRASES = [
+  "Technology with a purpose.",
+  "Growth with a plan.",
+  "Digital solutions made for what's next.",
+] as const;
 
 /**
- * Left-aligned hero typography with refined GSAP word-by-word masked reveal
- * and sequential supporting tagline entrance.
+ * Left-aligned hero typography with refined small editorial scale,
+ * word-by-word heading reveal, and multi-stage tagline animation.
  */
 export function HeroText() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -32,7 +35,9 @@ export function HeroText() {
       }
 
       const words = container.querySelectorAll<HTMLElement>("[data-hero-word]");
-      const tagline = container.querySelector<HTMLElement>("[data-hero-tagline]");
+      const accentLine = container.querySelector<HTMLElement>("[data-hero-rule]");
+      const phrases =
+        container.querySelectorAll<HTMLElement>("[data-tagline-phrase]");
 
       const tl = gsap.timeline({ delay: 0.15 });
 
@@ -42,23 +47,45 @@ export function HeroText() {
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.72,
-          stagger: 0.045,
+          duration: 0.7,
+          stagger: 0.04,
           ease: "power3.out",
         },
       );
 
-      if (tagline) {
+      if (accentLine) {
         tl.fromTo(
-          tagline,
-          { y: 16, opacity: 0 },
+          accentLine,
+          { scaleX: 0, opacity: 0 },
           {
-            y: 0,
+            scaleX: 1,
             opacity: 1,
             duration: 0.65,
+            ease: "expo.out",
+          },
+          "-=0.25",
+        );
+      }
+
+      if (phrases.length > 0) {
+        tl.fromTo(
+          phrases,
+          {
+            yPercent: 100,
+            opacity: 0,
+            filter: "blur(6px)",
+            letterSpacing: "0.06em",
+          },
+          {
+            yPercent: 0,
+            opacity: 1,
+            filter: "blur(0px)",
+            letterSpacing: "0.01em",
+            duration: 0.75,
+            stagger: 0.14,
             ease: "power3.out",
           },
-          "-=0.22",
+          "-=0.38",
         );
       }
     },
@@ -70,8 +97,8 @@ export function HeroText() {
       ref={containerRef}
       className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-end px-4 pb-12 pt-24 sm:items-center sm:px-8 sm:pb-0 sm:pt-16"
     >
-      <div className="max-w-xl lg:max-w-2xl">
-        <h1 className="text-3xl font-semibold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-4xl lg:text-[3.25rem]">
+      <div className="max-w-lg lg:max-w-xl">
+        <h1 className="text-2xl font-normal leading-[1.2] tracking-[-0.02em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-3xl lg:text-[2.35rem]">
           {HEADING_LINES.map((line) => (
             <span key={line} className="block">
               {line.split(" ").map((word, idx, arr) => (
@@ -79,7 +106,10 @@ export function HeroText() {
                   key={`${line}-${idx}`}
                   className="inline-block overflow-hidden align-bottom"
                 >
-                  <span data-hero-word className="inline-block will-change-transform">
+                  <span
+                    data-hero-word
+                    className="inline-block will-change-transform"
+                  >
                     {word}
                     {idx < arr.length - 1 ? "\u00A0" : ""}
                   </span>
@@ -89,11 +119,27 @@ export function HeroText() {
           ))}
         </h1>
 
-        <p
-          data-hero-tagline
-          className="mt-4 max-w-lg text-sm leading-relaxed text-emerald-50/90 drop-shadow-[0_1px_10px_rgba(0,0,0,0.5)] sm:mt-5 sm:text-base lg:text-lg"
-        >
-          {SUPPORTING_TAGLINE}
+        <div
+          data-hero-rule
+          aria-hidden="true"
+          className="mt-4 h-px w-24 origin-left bg-gradient-to-r from-emerald-400 via-emerald-300/50 to-transparent sm:mt-5"
+        />
+
+        <p className="mt-3.5 max-w-md text-xs font-light leading-relaxed tracking-[0.01em] text-emerald-50/90 drop-shadow-[0_1px_10px_rgba(0,0,0,0.5)] sm:text-[13px] lg:text-sm">
+          {TAGLINE_PHRASES.map((phrase, idx) => (
+            <span
+              key={phrase}
+              className="inline-block overflow-hidden align-bottom"
+            >
+              <span
+                data-tagline-phrase
+                className="inline-block will-change-[transform,opacity,filter]"
+              >
+                {phrase}
+                {idx < TAGLINE_PHRASES.length - 1 ? "\u00A0" : ""}
+              </span>
+            </span>
+          ))}
         </p>
       </div>
     </div>

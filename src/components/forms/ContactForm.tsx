@@ -36,11 +36,11 @@ const contactSchema = z.object({
 type ContactFormValues = z.infer<typeof contactSchema>;
 
 const inputBaseClass =
-  "w-full rounded-xl border border-white/12 bg-[#050706]/65 px-4 py-3 text-sm text-white placeholder:text-white/35 transition-colors focus:border-emerald-400/60 focus:outline-none focus:ring-2 focus:ring-emerald-400/20";
+  "w-full rounded-xl border border-white/12 bg-[#050706]/65 px-3.5 py-2.5 text-[13px] text-white placeholder:text-white/35 transition-colors focus:border-emerald-400/55 focus:outline-none focus:ring-2 focus:ring-emerald-400/15";
 
 /**
  * Project Enquiry Form built with React Hook Form + Zod validation,
- * ready for future backend API integration.
+ * styled in CloverScale's obsidian & dark-emerald glass theme.
  */
 export function ContactForm() {
   const [validatedPayload, setValidatedPayload] =
@@ -87,24 +87,24 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-6 rounded-3xl border border-emerald-500/18 bg-[#071C13]/50 p-6 backdrop-blur-xl sm:p-8"
+      className="space-y-5 rounded-2xl border border-emerald-500/18 bg-[#071C13]/50 p-6 backdrop-blur-xl sm:p-8"
     >
       <div>
-        <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+        <h2 className="text-base font-medium tracking-tight text-white sm:text-lg">
           Project Enquiry
         </h2>
-        <p className="mt-1.5 text-sm text-[#9fb3a7]">
+        <p className="mt-1 text-xs text-[#9fb3a7]">
           Share your requirements below and we&apos;ll prepare for a focused
           discovery conversation.
         </p>
       </div>
 
       {/* Name & Email */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="fullName"
-            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
           >
             Full Name <span className="text-emerald-400">*</span>
           </label>
@@ -116,7 +116,7 @@ export function ContactForm() {
             className={inputBaseClass}
           />
           {errors.fullName && (
-            <p className="mt-1.5 text-xs text-rose-400">
+            <p className="mt-1 text-[11px] text-rose-400">
               {errors.fullName.message}
             </p>
           )}
@@ -125,7 +125,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="email"
-            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
           >
             Email Address <span className="text-emerald-400">*</span>
           </label>
@@ -137,7 +137,7 @@ export function ContactForm() {
             className={inputBaseClass}
           />
           {errors.email && (
-            <p className="mt-1.5 text-xs text-rose-400">
+            <p className="mt-1 text-[11px] text-rose-400">
               {errors.email.message}
             </p>
           )}
@@ -145,11 +145,11 @@ export function ContactForm() {
       </div>
 
       {/* Phone & Company */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="phone"
-            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
           >
             Phone Number / WhatsApp <span className="text-emerald-400">*</span>
           </label>
@@ -161,7 +161,7 @@ export function ContactForm() {
             className={inputBaseClass}
           />
           {errors.phone && (
-            <p className="mt-1.5 text-xs text-rose-400">
+            <p className="mt-1 text-[11px] text-rose-400">
               {errors.phone.message}
             </p>
           )}
@@ -170,7 +170,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="company"
-            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
           >
             Company / Brand Name{" "}
             <span className="text-[11px] normal-case tracking-normal text-white/45">
@@ -189,13 +189,13 @@ export function ContactForm() {
 
       {/* Services Required (Multi-Select — Exactly 6 Services) */}
       <div>
-        <span className="mb-2.5 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]">
+        <span className="mb-2 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]">
           Services Required <span className="text-emerald-400">*</span>{" "}
           <span className="text-[11px] normal-case tracking-normal text-white/45">
             (Select one or more)
           </span>
         </span>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SERVICES_LIST.map((service) => {
             const isSelected = selectedServices.includes(service.title);
             return (
@@ -205,30 +205,30 @@ export function ContactForm() {
                 aria-pressed={isSelected}
                 onClick={() => toggleService(service.title)}
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                  "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-[13px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
                   isSelected
                     ? "border-emerald-400/60 bg-emerald-500/15 text-white"
                     : "border-white/10 bg-[#050706]/50 text-[#c7d4cc] hover:border-emerald-400/30 hover:bg-white/[0.04]",
                 )}
               >
-                <span className="font-medium">{service.title}</span>
+                <span className="font-normal">{service.title}</span>
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                    "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
                     isSelected
                       ? "border-emerald-400 bg-emerald-500 text-[#050706]"
                       : "border-white/20 bg-transparent",
                   )}
                 >
-                  {isSelected && <Check className="h-3 w-3 stroke-[2.5]" />}
+                  {isSelected && <Check className="h-2.5 w-2.5 stroke-[2.5]" />}
                 </span>
               </button>
             );
           })}
         </div>
         {errors.services && (
-          <p className="mt-1.5 text-xs text-rose-400">
+          <p className="mt-1 text-[11px] text-rose-400">
             {errors.services.message}
           </p>
         )}
@@ -238,7 +238,7 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="projectDescription"
-          className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
         >
           Project Description <span className="text-emerald-400">*</span>
         </label>
@@ -247,21 +247,21 @@ export function ContactForm() {
           rows={4}
           placeholder="Tell us about your goals, current challenges, and what you want to build or scale..."
           {...register("projectDescription")}
-          className={cn(inputBaseClass, "resize-y min-h-[116px]")}
+          className={cn(inputBaseClass, "min-h-[110px] resize-y")}
         />
         {errors.projectDescription && (
-          <p className="mt-1.5 text-xs text-rose-400">
+          <p className="mt-1 text-[11px] text-rose-400">
             {errors.projectDescription.message}
           </p>
         )}
       </div>
 
       {/* Budget, Timeline & Discovery Source */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label
             htmlFor="budget"
-            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
           >
             Approximate Budget <span className="text-emerald-400">*</span>
           </label>
@@ -280,7 +280,7 @@ export function ContactForm() {
             ))}
           </select>
           {errors.budget && (
-            <p className="mt-1.5 text-xs text-rose-400">
+            <p className="mt-1 text-[11px] text-rose-400">
               {errors.budget.message}
             </p>
           )}
@@ -289,7 +289,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="timeline"
-            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
           >
             Expected Timeline <span className="text-emerald-400">*</span>
           </label>
@@ -308,7 +308,7 @@ export function ContactForm() {
             ))}
           </select>
           {errors.timeline && (
-            <p className="mt-1.5 text-xs text-rose-400">
+            <p className="mt-1 text-[11px] text-rose-400">
               {errors.timeline.message}
             </p>
           )}
@@ -317,7 +317,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="referralSource"
-            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-[#c7d4cc]"
           >
             How Did You Find Us? <span className="text-emerald-400">*</span>
           </label>
@@ -336,7 +336,7 @@ export function ContactForm() {
             ))}
           </select>
           {errors.referralSource && (
-            <p className="mt-1.5 text-xs text-rose-400">
+            <p className="mt-1 text-[11px] text-rose-400">
               {errors.referralSource.message}
             </p>
           )}
@@ -347,7 +347,7 @@ export function ContactForm() {
       {validatedPayload && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4 text-sm text-emerald-100"
+          className="flex items-start gap-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3.5 text-xs text-emerald-100"
         >
           <Info
             className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
@@ -357,7 +357,7 @@ export function ContactForm() {
             <p className="font-medium text-white">
               Enquiry details validated and ready.
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#b2c4b9]">
+            <p className="mt-0.5 leading-relaxed text-[#b2c4b9]">
               Online form delivery is not connected to a backend endpoint yet.
               Please connect your submission API or reach out via the direct
               contact details on this page.
@@ -368,17 +368,18 @@ export function ContactForm() {
 
       {/* Submit */}
       <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
-        <p className="text-xs text-[#8da195]">
-          Required fields are marked with <span className="text-emerald-400">*</span>
+        <p className="text-[11px] text-[#8da195]">
+          Required fields are marked with{" "}
+          <span className="text-emerald-400">*</span>
         </p>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(16,185,129,0.22)] transition-all duration-200 hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:opacity-60 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-600 px-5 py-2.5 text-[13px] font-normal text-white shadow-[0_8px_24px_rgba(16,185,129,0.2)] transition-colors duration-200 hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:opacity-60 sm:w-auto"
         >
           <span>Send Project Enquiry</span>
-          <Send className="h-4 w-4" aria-hidden="true" />
+          <Send className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
     </form>
