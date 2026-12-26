@@ -1,0 +1,386 @@
+"use client";
+
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Info, Send } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
+import {
+  BUDGET_OPTIONS,
+  REFERRAL_OPTIONS,
+  TIMELINE_OPTIONS,
+} from "@/data/contact";
+import { SERVICES_LIST } from "@/data/navigation";
+import { cn } from "@/lib/utils";
+
+const contactSchema = z.object({
+  fullName: z.string().trim().min(2, "Please enter your full name."),
+  email: z.string().trim().email("Please enter a valid email address."),
+  phone: z
+    .string()
+    .trim()
+    .min(7, "Please enter a valid phone or WhatsApp number."),
+  company: z.string().trim().optional(),
+  services: z
+    .array(z.string())
+    .min(1, "Please select at least one service."),
+  projectDescription: z
+    .string()
+    .trim()
+    .min(15, "Please share at least a brief overview of your project."),
+  budget: z.string().min(1, "Please select an approximate budget."),
+  timeline: z.string().min(1, "Please select an expected timeline."),
+  referralSource: z.string().min(1, "Please let us know how you found us."),
+});
+
+type ContactFormValues = z.infer<typeof contactSchema>;
+
+const inputBaseClass =
+  "w-full rounded-xl border border-white/12 bg-[#050706]/65 px-4 py-3 text-sm text-white placeholder:text-white/35 transition-colors focus:border-emerald-400/60 focus:outline-none focus:ring-2 focus:ring-emerald-400/20";
+
+/**
+ * Project Enquiry Form built with React Hook Form + Zod validation,
+ * ready for future backend API integration.
+ */
+export function ContactForm() {
+  const [validatedPayload, setValidatedPayload] =
+    useState<ContactFormValues | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      company: "",
+      services: [],
+      projectDescription: "",
+      budget: "",
+      timeline: "",
+      referralSource: "",
+    },
+  });
+
+  const selectedServices = useWatch({ control, name: "services" });
+
+  const toggleService = (serviceTitle: string) => {
+    const exists = selectedServices.includes(serviceTitle);
+    const updated = exists
+      ? selectedServices.filter((item) => item !== serviceTitle)
+      : [...selectedServices, serviceTitle];
+    setValue("services", updated, { shouldValidate: true });
+    if (validatedPayload) setValidatedPayload(null);
+  };
+
+  const onSubmit = (data: ContactFormValues) => {
+    // Backend submission endpoint is not configured yet; store validated brief locally.
+    setValidatedPayload(data);
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="space-y-6 rounded-3xl border border-emerald-500/18 bg-[#071C13]/50 p-6 backdrop-blur-xl sm:p-8"
+    >
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          Project Enquiry
+        </h2>
+        <p className="mt-1.5 text-sm text-[#9fb3a7]">
+          Share your requirements below and we&apos;ll prepare for a focused
+          discovery conversation.
+        </p>
+      </div>
+
+      {/* Name & Email */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="fullName"
+            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          >
+            Full Name <span className="text-emerald-400">*</span>
+          </label>
+          <input
+            id="fullName"
+            type="text"
+            placeholder="Your full name"
+            {...register("fullName")}
+            className={inputBaseClass}
+          />
+          {errors.fullName && (
+            <p className="mt-1.5 text-xs text-rose-400">
+              {errors.fullName.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          >
+            Email Address <span className="text-emerald-400">*</span>
+          </label>
+          <input
+            id="email"
+            type="email"
+            placeholder="you@company.com"
+            {...register("email")}
+            className={inputBaseClass}
+          />
+          {errors.email && (
+            <p className="mt-1.5 text-xs text-rose-400">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Phone & Company */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="phone"
+            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          >
+            Phone Number / WhatsApp <span className="text-emerald-400">*</span>
+          </label>
+          <input
+            id="phone"
+            type="tel"
+            placeholder="+1 234 567 8900"
+            {...register("phone")}
+            className={inputBaseClass}
+          />
+          {errors.phone && (
+            <p className="mt-1.5 text-xs text-rose-400">
+              {errors.phone.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="company"
+            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          >
+            Company / Brand Name{" "}
+            <span className="text-[11px] normal-case tracking-normal text-white/45">
+              (Optional)
+            </span>
+          </label>
+          <input
+            id="company"
+            type="text"
+            placeholder="Your brand or company"
+            {...register("company")}
+            className={inputBaseClass}
+          />
+        </div>
+      </div>
+
+      {/* Services Required (Multi-Select — Exactly 6 Services) */}
+      <div>
+        <span className="mb-2.5 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]">
+          Services Required <span className="text-emerald-400">*</span>{" "}
+          <span className="text-[11px] normal-case tracking-normal text-white/45">
+            (Select one or more)
+          </span>
+        </span>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {SERVICES_LIST.map((service) => {
+            const isSelected = selectedServices.includes(service.title);
+            return (
+              <button
+                key={service.title}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => toggleService(service.title)}
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                  isSelected
+                    ? "border-emerald-400/60 bg-emerald-500/15 text-white"
+                    : "border-white/10 bg-[#050706]/50 text-[#c7d4cc] hover:border-emerald-400/30 hover:bg-white/[0.04]",
+                )}
+              >
+                <span className="font-medium">{service.title}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                    isSelected
+                      ? "border-emerald-400 bg-emerald-500 text-[#050706]"
+                      : "border-white/20 bg-transparent",
+                  )}
+                >
+                  {isSelected && <Check className="h-3 w-3 stroke-[2.5]" />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {errors.services && (
+          <p className="mt-1.5 text-xs text-rose-400">
+            {errors.services.message}
+          </p>
+        )}
+      </div>
+
+      {/* Project Description */}
+      <div>
+        <label
+          htmlFor="projectDescription"
+          className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+        >
+          Project Description <span className="text-emerald-400">*</span>
+        </label>
+        <textarea
+          id="projectDescription"
+          rows={4}
+          placeholder="Tell us about your goals, current challenges, and what you want to build or scale..."
+          {...register("projectDescription")}
+          className={cn(inputBaseClass, "resize-y min-h-[116px]")}
+        />
+        {errors.projectDescription && (
+          <p className="mt-1.5 text-xs text-rose-400">
+            {errors.projectDescription.message}
+          </p>
+        )}
+      </div>
+
+      {/* Budget, Timeline & Discovery Source */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div>
+          <label
+            htmlFor="budget"
+            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          >
+            Approximate Budget <span className="text-emerald-400">*</span>
+          </label>
+          <select
+            id="budget"
+            {...register("budget")}
+            className={cn(inputBaseClass, "cursor-pointer")}
+          >
+            <option value="" className="bg-[#071C13] text-white/60">
+              Select budget
+            </option>
+            {BUDGET_OPTIONS.map((opt) => (
+              <option key={opt} value={opt} className="bg-[#071C13] text-white">
+                {opt}
+              </option>
+            ))}
+          </select>
+          {errors.budget && (
+            <p className="mt-1.5 text-xs text-rose-400">
+              {errors.budget.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="timeline"
+            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          >
+            Expected Timeline <span className="text-emerald-400">*</span>
+          </label>
+          <select
+            id="timeline"
+            {...register("timeline")}
+            className={cn(inputBaseClass, "cursor-pointer")}
+          >
+            <option value="" className="bg-[#071C13] text-white/60">
+              Select timeline
+            </option>
+            {TIMELINE_OPTIONS.map((opt) => (
+              <option key={opt} value={opt} className="bg-[#071C13] text-white">
+                {opt}
+              </option>
+            ))}
+          </select>
+          {errors.timeline && (
+            <p className="mt-1.5 text-xs text-rose-400">
+              {errors.timeline.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="referralSource"
+            className="mb-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#c7d4cc]"
+          >
+            How Did You Find Us? <span className="text-emerald-400">*</span>
+          </label>
+          <select
+            id="referralSource"
+            {...register("referralSource")}
+            className={cn(inputBaseClass, "cursor-pointer")}
+          >
+            <option value="" className="bg-[#071C13] text-white/60">
+              Select source
+            </option>
+            {REFERRAL_OPTIONS.map((opt) => (
+              <option key={opt} value={opt} className="bg-[#071C13] text-white">
+                {opt}
+              </option>
+            ))}
+          </select>
+          {errors.referralSource && (
+            <p className="mt-1.5 text-xs text-rose-400">
+              {errors.referralSource.message}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Honest status notice when validated without a configured backend */}
+      {validatedPayload && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4 text-sm text-emerald-100"
+        >
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+            aria-hidden="true"
+          />
+          <div>
+            <p className="font-medium text-white">
+              Enquiry details validated and ready.
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#b2c4b9]">
+              Online form delivery is not connected to a backend endpoint yet.
+              Please connect your submission API or reach out via the direct
+              contact details on this page.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Submit */}
+      <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
+        <p className="text-xs text-[#8da195]">
+          Required fields are marked with <span className="text-emerald-400">*</span>
+        </p>
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(16,185,129,0.22)] transition-all duration-200 hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 disabled:opacity-60 sm:w-auto"
+        >
+          <span>Send Project Enquiry</span>
+          <Send className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </form>
+  );
+}

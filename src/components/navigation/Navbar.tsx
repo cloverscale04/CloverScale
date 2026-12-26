@@ -808,41 +808,72 @@ export function Navbar() {
                     }
                   }}
                 >
-                  <button
-                    ref={(el) => {
-                      triggerRefs.current[dropdownKey] = el;
-                    }}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-haspopup="menu"
-                    aria-current={isActive ? "page" : undefined}
-                    onFocus={() => moveIndicatorTo(item.label)}
-                    onClick={() => {
-                      if (isOpen) {
+                  {dropdownKey === "contact" ? (
+                    <Link
+                      href={item.href}
+                      aria-expanded={isOpen}
+                      aria-haspopup="menu"
+                      aria-current={isActive ? "page" : undefined}
+                      onFocus={() => moveIndicatorTo(item.label)}
+                      onClick={() => {
                         closeDesktopDropdown();
-                      } else {
-                        openDropdownMenu(dropdownKey);
-                      }
-                    }}
-                    onKeyDown={(e) => handleTriggerKeyDown(dropdownKey, e)}
-                    className={cn(
-                      "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
-                      isOpen || isActive
-                        ? "text-white"
-                        : "text-white/85 hover:text-white",
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    <ChevronDown
+                        setActiveHash("");
+                      }}
                       className={cn(
-                        "h-3.5 w-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
-                        isOpen
-                          ? "rotate-180 text-emerald-300"
-                          : "text-white/70 group-hover:text-white/90",
+                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                        isOpen || isActive
+                          ? "text-white"
+                          : "text-white/85 hover:text-white",
                       )}
-                      aria-hidden="true"
-                    />
-                  </button>
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={cn(
+                          "h-3.5 w-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
+                          isOpen
+                            ? "rotate-180 text-emerald-300"
+                            : "text-white/70 group-hover:text-white/90",
+                        )}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ) : (
+                    <button
+                      ref={(el) => {
+                        triggerRefs.current[dropdownKey] = el;
+                      }}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-haspopup="menu"
+                      aria-current={isActive ? "page" : undefined}
+                      onFocus={() => moveIndicatorTo(item.label)}
+                      onClick={() => {
+                        if (isOpen) {
+                          closeDesktopDropdown();
+                        } else {
+                          openDropdownMenu(dropdownKey);
+                        }
+                      }}
+                      onKeyDown={(e) => handleTriggerKeyDown(dropdownKey, e)}
+                      className={cn(
+                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                        isOpen || isActive
+                          ? "text-white"
+                          : "text-white/85 hover:text-white",
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={cn(
+                          "h-3.5 w-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
+                          isOpen
+                            ? "rotate-180 text-emerald-300"
+                            : "text-white/70 group-hover:text-white/90",
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  )}
 
                   {renderDesktopDropdown(dropdownKey)}
                 </li>
@@ -955,34 +986,56 @@ export function Navbar() {
                     }
                   }}
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={() =>
-                      setMobileOpenDropdown((prev) =>
-                        prev === dropdownKey ? null : dropdownKey,
-                      )
-                    }
-                    className={cn(
-                      "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
-                      isActive
-                        ? "bg-white/[0.12] text-white"
-                        : "text-white/90 hover:bg-white/10",
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    <ChevronDown
+                  {dropdownKey === "contact" ? (
+                    <Link
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => {
+                        setActiveHash("");
+                        setMobileOpenDropdown(null);
+                        setMobileMenuOpen(false);
+                      }}
                       className={cn(
-                        "h-4 w-4 transition-transform duration-200 motion-reduce:transition-none",
-                        isOpen
-                          ? "rotate-180 text-emerald-300"
-                          : "text-white/60",
+                        "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                        isActive
+                          ? "bg-white/[0.12] text-white"
+                          : "text-white/90 hover:bg-white/10",
                       )}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {renderMobileDropdown(dropdownKey)}
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={() =>
+                          setMobileOpenDropdown((prev) =>
+                            prev === dropdownKey ? null : dropdownKey,
+                          )
+                        }
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                          isActive
+                            ? "bg-white/[0.12] text-white"
+                            : "text-white/90 hover:bg-white/10",
+                        )}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={cn(
+                            "h-4 w-4 transition-transform duration-200 motion-reduce:transition-none",
+                            isOpen
+                              ? "rotate-180 text-emerald-300"
+                              : "text-white/60",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {renderMobileDropdown(dropdownKey)}
+                    </>
+                  )}
                 </div>
               );
             }
