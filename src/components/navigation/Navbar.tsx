@@ -11,7 +11,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, ShoppingCart, User, X } from "lucide-react";
+import { ChevronDown, Menu, User, X } from "lucide-react";
 import { type DropdownKey, NAV_LINKS } from "@/data/navigation";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
@@ -723,17 +723,17 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-3 z-50 px-4 sm:top-4 sm:px-6"
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300 motion-reduce:transition-none",
+        isScrolled || mobileMenuOpen
+          ? "border-b border-emerald-500/15 bg-[#050706]/70 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.36)]"
+          : "border-b border-transparent bg-transparent",
+      )}
     >
       <nav
         ref={navRef}
         aria-label="Primary Navigation"
-        className={cn(
-          "mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-3.5 transition-all duration-300 motion-reduce:transition-none sm:h-16 sm:px-5",
-          isScrolled || mobileMenuOpen
-            ? "border border-white/15 bg-[#07140e]/80 shadow-[0_12px_36px_rgba(0,0,0,0.32)] backdrop-blur-xl"
-            : "border border-white/10 bg-black/15 backdrop-blur-[2px]",
-        )}
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-8"
       >
         {/* Left: CloverScale Logo */}
         <Link
@@ -752,11 +752,16 @@ export function Navbar() {
           />
         </Link>
 
-        {/* Center: Desktop Navigation Links with fluid sliding hover indicator */}
+        {/* Center: Standalone rounded-full dark-green glass pill */}
         <ul
           ref={listRef}
           onMouseLeave={handleListMouseLeave}
-          className="relative hidden items-center gap-1 lg:flex"
+          className={cn(
+            "relative hidden items-center gap-1.5 rounded-full px-3 py-1.5 transition-all duration-300 motion-reduce:transition-none lg:flex",
+            isScrolled
+              ? "border border-emerald-400/25 bg-[#071C13]/90 shadow-[0_10px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+              : "border border-emerald-400/18 bg-[#071C13]/72 shadow-[0_8px_28px_rgba(0,0,0,0.32)] backdrop-blur-xl",
+          )}
         >
           {/* Single shared Codeforces-inspired GSAP elastic active & hover pill */}
           <span
@@ -768,7 +773,7 @@ export function Navbar() {
               transform: "translate3d(0, 0, 0)",
               transformOrigin: "center",
             }}
-            className="pointer-events-none absolute inset-y-0 left-0 z-0 rounded-full bg-white/[0.13] ring-1 ring-white/12 will-change-[transform,width,opacity]"
+            className="pointer-events-none absolute inset-y-1.5 left-0 z-0 rounded-full bg-emerald-400/15 ring-1 ring-emerald-400/25 will-change-[transform,width,opacity]"
           />
 
           {NAV_LINKS.map((item) => {
@@ -889,24 +894,15 @@ export function Navbar() {
           })}
         </ul>
 
-        {/* Right: Account, Cart & Mobile Toggle */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Right: Account & Mobile Toggle (Cart icon removed) */}
+        <div className="flex items-center gap-2">
           <Link
             href="/#account"
             aria-label="Account"
             title="Account"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/90 transition-all duration-200 hover:border-emerald-400/40 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white/90 transition-colors duration-200 hover:bg-emerald-500/15 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none"
           >
-            <User className="h-4 w-4" aria-hidden="true" />
-          </Link>
-
-          <Link
-            href="/#cart"
-            aria-label="Shopping Cart"
-            title="Shopping Cart"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/90 transition-all duration-200 hover:border-emerald-400/40 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none"
-          >
-            <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+            <User className="h-[18px] w-[18px]" aria-hidden="true" />
           </Link>
 
           <button
@@ -919,7 +915,7 @@ export function Navbar() {
                 return !prev;
               });
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-400/20 bg-[#071C13]/80 text-white transition-colors hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -934,10 +930,10 @@ export function Navbar() {
       <div
         aria-hidden={!mobileMenuOpen}
         className={cn(
-          "mx-auto mt-2 max-w-6xl overflow-hidden rounded-2xl border border-white/15 bg-[#07140e]/92 backdrop-blur-xl transition-all duration-300 motion-reduce:transition-none lg:hidden",
+          "mx-auto mt-1 max-w-7xl overflow-hidden rounded-2xl border border-emerald-400/18 bg-[#07140e]/95 backdrop-blur-xl transition-all duration-300 motion-reduce:transition-none sm:mx-6 lg:hidden",
           mobileMenuOpen
-            ? "visible max-h-[80vh] opacity-100 shadow-[0_16px_40px_rgba(0,0,0,0.45)]"
-            : "invisible pointer-events-none max-h-0 border-transparent opacity-0",
+            ? "visible mx-4 mb-3 max-h-[80vh] opacity-100 shadow-[0_16px_40px_rgba(0,0,0,0.45)]"
+            : "invisible pointer-events-none mx-4 max-h-0 border-transparent opacity-0",
         )}
       >
         <div className="space-y-1 p-4">

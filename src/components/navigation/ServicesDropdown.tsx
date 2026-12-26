@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Code2,
   Megaphone,
+  Search,
   ShoppingBag,
-  Sparkles,
+  Smartphone,
   TrendingUp,
-  ArrowUpRight,
 } from "lucide-react";
 import { SERVICES_LIST, type ServiceIconKey } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
-const SERVICE_ICONS: Record<ServiceIconKey, typeof Sparkles> = {
-  "custom-website": Sparkles,
-  "fullstack-website": Code2,
+const SERVICE_ICONS: Record<ServiceIconKey, typeof Code2> = {
+  "app-development": Smartphone,
+  "fullstack-web-development": Code2,
+  "shopify-ecommerce-development": ShoppingBag,
   "performance-marketing": TrendingUp,
   "social-media-marketing": Megaphone,
-  "shopify-development": ShoppingBag,
+  "seo-organic-growth": Search,
 };
 
 interface ServicesDropdownProps {

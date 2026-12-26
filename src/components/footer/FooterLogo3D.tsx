@@ -3,10 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
+const EXTRUSION_DEPTHS = [-6, -4, -2, 0, 2, 4, 6] as const;
+
 /**
  * 3D rotating cut-out logo for the dark footer.
- * Uses logo-transparent.png with silhouette-following drop-shadow
- * and dual-sided 3D faces so the wordmark stays legible throughout the 360° spin.
+ * Uses logo-transparent.png with stacked silhouette extrusion layers
+ * for substantial 3D thickness and dual-sided legible faces.
  */
 export function FooterLogo3D() {
   return (
@@ -27,12 +29,32 @@ export function FooterLogo3D() {
       />
 
       <span className="footer-logo-3d relative block h-20 w-30 sm:h-24 sm:w-36">
+        {/* Intermediate sculpted 3D extrusion layers for visible thickness */}
+        {EXTRUSION_DEPTHS.map((z) => (
+          <span
+            key={z}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            style={{
+              transform: `translateZ(${z}px)`,
+            }}
+          >
+            <Image
+              src="/images/brand/logo-transparent.png"
+              alt=""
+              width={1248}
+              height={832}
+              className="h-full w-auto object-contain brightness-[0.38] contrast-125 saturate-150"
+            />
+          </span>
+        ))}
+
         {/* Front face */}
         <span
           className="absolute inset-0 flex items-center justify-center"
           style={{
             backfaceVisibility: "hidden",
-            transform: "translateZ(2px)",
+            transform: "translateZ(8px)",
           }}
         >
           <Image
@@ -50,7 +72,7 @@ export function FooterLogo3D() {
           className="absolute inset-0 flex items-center justify-center"
           style={{
             backfaceVisibility: "hidden",
-            transform: "rotateY(180deg) translateZ(2px)",
+            transform: "rotateY(180deg) translateZ(8px)",
           }}
         >
           <Image

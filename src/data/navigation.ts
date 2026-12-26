@@ -1,9 +1,10 @@
 export type ServiceIconKey =
-  | "custom-website"
-  | "fullstack-website"
+  | "app-development"
+  | "fullstack-web-development"
+  | "shopify-ecommerce-development"
   | "performance-marketing"
   | "social-media-marketing"
-  | "shopify-development";
+  | "seo-organic-growth";
 
 export type ContactIconKey = "instagram" | "facebook" | "linkedin" | "email";
 
@@ -57,20 +58,26 @@ export const NAV_LINKS: readonly NavItem[] = [
 
 export const SERVICES_LIST: readonly ServiceItem[] = [
   {
-    title: "Custom Website",
-    subtitle: "Bespoke design systems & high-craft web experiences",
-    href: "/#service-custom-website",
-    icon: "custom-website",
+    title: "App Development",
+    subtitle: "Native & cross-platform mobile and web applications",
+    href: "/#service-app-development",
+    icon: "app-development",
   },
   {
-    title: "Fullstack Website",
-    subtitle: "Scalable web applications & modern backend architecture",
-    href: "/#service-fullstack-website",
-    icon: "fullstack-website",
+    title: "Full-Stack Web Development",
+    subtitle: "Custom websites, scalable web apps & modern architecture",
+    href: "/#service-fullstack-web-development",
+    icon: "fullstack-web-development",
+  },
+  {
+    title: "Shopify & E-commerce Development",
+    subtitle: "Custom storefronts, checkout flows & e-commerce integrations",
+    href: "/#service-shopify-ecommerce-development",
+    icon: "shopify-ecommerce-development",
   },
   {
     title: "Performance Marketing",
-    subtitle: "Data-driven acquisition, paid media & ROI growth",
+    subtitle: "Data-driven acquisition, paid media & measurable ROI growth",
     href: "/#service-performance-marketing",
     icon: "performance-marketing",
   },
@@ -81,10 +88,10 @@ export const SERVICES_LIST: readonly ServiceItem[] = [
     icon: "social-media-marketing",
   },
   {
-    title: "Shopify Development",
-    subtitle: "High-converting custom storefronts & commerce builds",
-    href: "/#service-shopify-development",
-    icon: "shopify-development",
+    title: "SEO & Organic Growth",
+    subtitle: "Technical SEO, content strategy & sustainable search visibility",
+    href: "/#service-seo-organic-growth",
+    icon: "seo-organic-growth",
   },
 ] as const;
 
