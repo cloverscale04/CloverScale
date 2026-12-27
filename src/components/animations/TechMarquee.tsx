@@ -1,68 +1,16 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  siCloudflare,
-  siGit,
-  siGithub,
-  siGoogleanalytics,
-  siGooglesearchconsole,
-  siGreensock,
-  siJavascript,
-  siLucide,
-  siNextdotjs,
-  siReact,
-  siReacthookform,
-  siResend,
-  siTailwindcss,
-  siThreedotjs,
-  siTypescript,
-  siVercel,
-  siZod,
-} from "simple-icons";
+import { TECH_ITEMS, type TechItem } from "@/data/techMarquee";
 import { gsap, useGSAP } from "@/lib/gsap";
 
-interface TechItem {
-  name: string;
-  path: string;
-  viewBox?: string;
-}
-
-const LENIS_PATH =
-  "M2 15.5C5.2 15.5 6.8 8.5 10 8.5C13.2 8.5 14.8 15.5 18 15.5C19.8 15.5 21 13.5 22 11.5";
-
-const TECH_ITEMS: readonly TechItem[] = [
-  { name: "Next.js", path: siNextdotjs.path },
-  { name: "React", path: siReact.path },
-  { name: "TypeScript", path: siTypescript.path },
-  { name: "JavaScript", path: siJavascript.path },
-  { name: "Tailwind CSS", path: siTailwindcss.path },
-  { name: "GSAP", path: siGreensock.path },
-  { name: "GSAP ScrollTrigger", path: siGreensock.path },
-  { name: "Three.js", path: siThreedotjs.path },
-  { name: "React Three Fiber", path: siReact.path },
-  { name: "Drei", path: siThreedotjs.path },
-  { name: "Lenis", path: LENIS_PATH, viewBox: "0 0 24 24" },
-  { name: "React Hook Form", path: siReacthookform.path },
-  { name: "Zod", path: siZod.path },
-  { name: "Resend", path: siResend.path },
-  { name: "Cloudflare", path: siCloudflare.path },
-  { name: "Cloudflare Turnstile", path: siCloudflare.path },
-  { name: "Vercel", path: siVercel.path },
-  { name: "Git", path: siGit.path },
-  { name: "GitHub", path: siGithub.path },
-  { name: "Google Analytics 4", path: siGoogleanalytics.path },
-  { name: "Google Search Console", path: siGooglesearchconsole.path },
-  { name: "Lucide Icons", path: siLucide.path },
-] as const;
-
 function MarqueeItem({ item }: { item: TechItem }) {
-  const isStroke = Boolean(item.viewBox);
+  const isStroke = Boolean(item.stroke);
 
   return (
     <div className="flex shrink-0 items-center gap-2.5 px-4 sm:px-5">
       <svg
-        viewBox={item.viewBox ?? "0 0 24 24"}
+        viewBox="0 0 24 24"
         fill={isStroke ? "none" : "currentColor"}
         stroke={isStroke ? "currentColor" : "none"}
         strokeWidth={isStroke ? "2" : undefined}
@@ -125,7 +73,11 @@ export function TechMarquee() {
       window.matchMedia("(pointer: fine)").matches &&
       tweenRef.current
     ) {
-      gsap.to(tweenRef.current, { timeScale: 0, duration: 0.35, ease: "power2.out" });
+      gsap.to(tweenRef.current, {
+        timeScale: 0,
+        duration: 0.35,
+        ease: "power2.out",
+      });
     }
   };
 
@@ -135,7 +87,11 @@ export function TechMarquee() {
       window.matchMedia("(pointer: fine)").matches &&
       tweenRef.current
     ) {
-      gsap.to(tweenRef.current, { timeScale: 1, duration: 0.35, ease: "power2.out" });
+      gsap.to(tweenRef.current, {
+        timeScale: 1,
+        duration: 0.35,
+        ease: "power2.out",
+      });
     }
   };
 
@@ -157,7 +113,10 @@ export function TechMarquee() {
         className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#050706] to-transparent sm:w-20"
       />
 
-      <div ref={trackRef} className="flex w-max items-center will-change-transform">
+      <div
+        ref={trackRef}
+        className="flex w-max items-center will-change-transform"
+      >
         {/* Primary track */}
         <div className="flex shrink-0 items-center">
           {TECH_ITEMS.map((item) => (
