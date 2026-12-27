@@ -20,9 +20,9 @@ export const metadata: Metadata = {
   description:
     "Building digital experiences and growth strategies that move brands forward.",
   icons: {
-    icon: "/images/brand/logo-transparent.png",
-    shortcut: "/images/brand/logo-transparent.png",
-    apple: "/images/brand/logo-transparent.png",
+    icon: "/images/brand/logo.png",
+    shortcut: "/images/brand/logo.png",
+    apple: "/images/brand/logo.png",
   },
 };
 
