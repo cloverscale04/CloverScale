@@ -1,0 +1,11 @@
+fastapi[standard]
+pydantic-settings
+python-dotenv
+sqlalchemy
+psycopg[binary]
+alembic
+langgraph
+httpx
+pytest
+pytest-asyncio
+ruff
