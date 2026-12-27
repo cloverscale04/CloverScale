@@ -5,6 +5,7 @@ import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvid
 import { TechMarquee } from "@/components/animations/TechMarquee";
 import { Footer } from "@/components/footer/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
+import { StickyCallButton } from "@/components/ui/StickyCallButton";
 import "@/styles/globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -33,6 +34,7 @@ export default function RootLayout({
           <main>{children}</main>
           <TechMarquee />
           <Footer />
+          <StickyCallButton />
         </SmoothScrollProvider>
       </body>
     </html>

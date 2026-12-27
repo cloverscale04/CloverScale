@@ -6,10 +6,6 @@ import { FAQ_ITEMS } from "@/data/faq";
 import { PLACEHOLDER_EMAIL } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
-/**
- * Editorial split-layout FAQ section in CloverScale's obsidian & dark-emerald
- * glass aesthetic, positioned above the TechMarquee and Footer.
- */
 export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
@@ -27,10 +23,9 @@ export function FaqSection() {
           "linear-gradient(180deg, #050706 0%, #071911 52%, #050706 100%)",
       }}
     >
-      {/* Restrained ambient emerald glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/4 top-0 h-96 w-[560px] -translate-x-1/2 rounded-full opacity-30 blur-3xl"
+        className="pointer-events-none absolute left-1/4 top-0 h-96 w-140 -translate-x-1/2 rounded-full opacity-30 blur-3xl"
         style={{
           background:
             "radial-gradient(circle, rgba(16, 59, 39, 0.7) 0%, transparent 72%)",
@@ -104,7 +99,7 @@ export function FaqSection() {
                           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-200",
                           isOpen
                             ? "border-emerald-400/40 bg-emerald-500/20 text-emerald-300"
-                            : "border-white/12 bg-white/[0.04] text-white/70",
+                            : "border-white/12 bg-white/4 text-white/70",
                         )}
                       >
                         {isOpen ? (

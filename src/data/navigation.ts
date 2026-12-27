@@ -35,8 +35,7 @@ export interface ContactItem {
 
 export const PLACEHOLDER_EMAIL = "connect@cloverscale.in";
 export const INSTAGRAM_URL = "https://www.instagram.com/cloverscale04/";
-export const FACEBOOK_URL =
-  "https://www.facebook.com/profile.php?id=61595310337735#";
+export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61595310337735#";
 
 export const NAV_LINKS: readonly NavItem[] = [
   { label: "Home", href: "/" },
