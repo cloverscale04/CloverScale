@@ -6,7 +6,7 @@
 
 ## ADR-002: Application Factory (`create_app`) + Module-Level `app`
 
-- **Decision:** Implement `create_app()` in `app/main.py` and expose `app = create_app()`.
+- **Decision:** Implement `create_app(app_settings=...)` in `app/main.py` and expose `app = create_app()`.
 
 ## ADR-003: Centralized Pydantic Settings Anchored to Project Root
 
@@ -18,7 +18,7 @@
 
 ## ADR-005: Consistent Error Envelope
 
-- **Decision:** Register handlers in `app/core/exceptions.py` returning `{"error": {"code", "message", "details?"}}`. Unexpected `500` errors return a generic message without leaking tracebacks.
+- **Decision:** Register handlers in `app/core/exceptions.py` returning `{"error": {"code", "message", "details?"}}` (using `jsonable_encoder` for Pydantic validation errors). Unexpected `500` errors never leak tracebacks.
 
 ## ADR-006: Standard-Library Logging + Minimal Ruff Baseline
 
@@ -34,7 +34,7 @@
 
 ## ADR-009: Separate Pooled Runtime URL from Direct Alembic URL
 
-- **Decision:** Runtime uses `DATABASE_URL` (pooled); Alembic strictly requires `DATABASE_URL_UNPOOLED` (direct) with `pool.NullPool` and `WindowsSelectorEventLoopPolicy` on Windows. `alembic.ini` keeps `sqlalchemy.url` blank.
+- **Decision:** Runtime uses `DATABASE_URL` (pooled); Alembic strictly requires `DATABASE_URL_UNPOOLED` (direct) with `pool.NullPool` and `WindowsSelectorEventLoopPolicy` on Windows.
 
 ## ADR-010: Read-Only `pgvector` Verification
 
@@ -46,15 +46,26 @@
 
 ## ADR-012: Flexible `leads` Schema Without Unique Email Constraint
 
-- **Context:** Customers may submit multiple inquiries over time, and CloverScale's Next.js contact form (`src/components/forms/ContactForm.tsx`) captures optional `company`, `budget`, `timeline`, and `referralSource` fields alongside service interests.
-- **Decision:** Allow duplicate emails (non-unique index on `email`), store `service_interest` as flexible `VARCHAR(500)` rather than a restrictive enum, and include nullable `budget`, `timeline`, and `referral_source` columns so website submissions map cleanly without over-engineering.
+- **Decision:** Allow repeat inquiries per email, store `service_interest` flexibly, and include nullable `budget`, `timeline`, and `referral_source` columns matching the Next.js contact form.
 
 ## ADR-013: Write-Only Public Leads Endpoint Until Auth Exists
 
-- **Context:** `POST /api/v1/leads` is an unauthenticated public endpoint receiving untrusted input and sensitive contact details.
-- **Decision:** Enforce `extra="forbid"` to reject client-supplied `status`, `source`, `id`, or timestamps; return only `{ id, status, created_at }`; never log customer PII; and expose **no** public `GET`, `PATCH`, `PUT`, or `DELETE` lead routes until admin authentication and authorization are implemented.
+- **Decision:** Enforce `extra="forbid"`, return only `{ id, status, created_at }`, never log PII, and omit all `GET`/`PATCH`/`PUT`/`DELETE` lead routes until admin auth exists.
 
-## ADR-014: Defer Rate Limiting, Anti-Spam, and Make.com Webhooks
+## ADR-014: Exact-Origin CORS Without Wildcards or Credentials
 
-- **Context:** Avoiding Redis, CAPTCHA providers, or paid dependencies during this backend phase keeps architecture simple and verifiable.
-- **Decision:** Ship strict schema validation and parameterized inserts now; track rate limiting, anti-spam protection, CORS configuration, and Make.com webhook triggers as dedicated follow-up tasks before public production launch.
+- **Context:** The public contact form will call the API cross-origin from `cloverscale.in`, local dev (`localhost:3000` / `127.0.0.1:3000`), and specific preview URLs.
+- **Decision:** Configure `CORSMiddleware` from `CORS_ALLOWED_ORIGINS` (comma-separated exact origins only; reject `*` and `*.vercel.app` wildcards), set `allow_credentials=False`, limit methods to `GET`, `POST`, `OPTIONS`, limit headers to `Content-Type`, `Authorization`, and expose `Retry-After`.
+- **Consequence:** Safe browser access with zero wildcard reflection; preview deployments require adding exact origins.
+
+## ADR-015: Dependency-Free In-Memory Rate Limiter + Trusted Proxy Opt-In
+
+- **Context:** Public lead submission needs basic abuse protection without introducing Redis, paid services, or extra packages yet.
+- **Decision:** Implement an async-safe sliding-window `InMemoryRateLimiter` (`5` requests / `600s` per client IP, `429` + `Retry-After`, bounded keys, monotonic clock) on `POST /api/v1/leads` only. Ignore `X-Forwarded-For` unless the peer IP is listed in `TRUSTED_PROXY_IPS`. Never log client IP addresses.
+- **Consequence:** Protects a single process against naive floods today; must be replaced by a distributed limiter before scaling horizontally across multiple workers or instances.
+
+## ADR-016: Silent Honeypot Field (`website`)
+
+- **Context:** Automated form bots frequently populate hidden text fields that humans never see.
+- **Decision:** Accept an optional `website` field (default `""`, max `255` chars) while preserving `extra="forbid"`. When non-empty, skip DB persistence silently and return the standard `201` response contract without exposing spam detection logic or storing the field.
+- **Consequence:** Filters low-effort bots with zero DB writes or UX changes; not a substitute for full bot mitigation under sustained attack.

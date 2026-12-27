@@ -77,6 +77,15 @@ class LeadCreateRequest(BaseModel):
             "We need a custom web platform and AI workflow automation for our team."
         ],
     )
+    website: str = Field(
+        default="",
+        max_length=255,
+        description=(
+            "Optional hidden honeypot field for basic spam filtering. "
+            "Must remain empty for normal submissions; never persisted."
+        ),
+        examples=[""],
+    )
 
     @field_validator("email")
     @classmethod

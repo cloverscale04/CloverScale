@@ -11,6 +11,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import OperationalError
 
 from app.core.config import get_settings, settings
+from app.core.rate_limit import lead_rate_limiter
 from app.database import session as db_session
 from app.database.session import get_db_session
 from app.main import app
@@ -65,7 +66,9 @@ def _valid_payload(**overrides: object) -> dict[str, object]:
 
 @pytest.fixture(autouse=True)
 def _clear_overrides():
+    lead_rate_limiter.reset()
     yield
+    lead_rate_limiter.reset()
     app.dependency_overrides.clear()
 
 
@@ -276,12 +279,65 @@ def test_public_api_does_not_expose_lead_listing_or_retrieval() -> None:
         )
 
 
+def test_create_lead_empty_honeypot_persists_normally() -> None:
+    mock_session = _build_mock_session()
+    _override_session(mock_session)
+
+    with TestClient(app) as client:
+        response = client.post(
+            f"{settings.api_v1_prefix}/leads",
+            json=_valid_payload(website="   "),
+        )
+
+    assert response.status_code == 201
+    mock_session.add.assert_called_once()
+    mock_session.commit.assert_awaited_once()
+
+
+def test_create_lead_non_empty_honeypot_skips_persistence() -> None:
+    mock_session = _build_mock_session()
+    _override_session(mock_session)
+
+    with TestClient(app) as client:
+        response = client.post(
+            f"{settings.api_v1_prefix}/leads",
+            json=_valid_payload(website="https://spam-bot.example"),
+        )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert set(body.keys()) == {"id", "status", "created_at"}
+    assert body["status"] == "new"
+    assert uuid.UUID(body["id"])
+    assert "website" not in response.text
+    assert "spam" not in response.text.lower()
+    assert "honeypot" not in response.text.lower()
+    mock_session.add.assert_not_called()
+    mock_session.commit.assert_not_awaited()
+
+
+def test_create_lead_honeypot_max_length_returns_422() -> None:
+    mock_session = _build_mock_session()
+    _override_session(mock_session)
+
+    with TestClient(app) as client:
+        response = client.post(
+            f"{settings.api_v1_prefix}/leads",
+            json=_valid_payload(website="x" * 256),
+        )
+
+    assert response.status_code == 422
+    mock_session.add.assert_not_called()
+
+
 def test_openapi_documents_only_post_for_leads() -> None:
     with TestClient(app) as client:
         schema = client.get("/openapi.json").json()
 
     leads_path = schema["paths"][f"{settings.api_v1_prefix}/leads"]
     assert list(leads_path.keys()) == ["post"]
+    assert "429" in leads_path["post"]["responses"]
+    assert "Retry-After" in leads_path["post"]["responses"]["429"]["headers"]
     assert f"{settings.api_v1_prefix}/leads/{{lead_id}}" not in schema["paths"]
 
 

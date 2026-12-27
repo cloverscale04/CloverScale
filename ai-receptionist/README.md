@@ -4,19 +4,20 @@ Backend service for the CloverScale AI Receptionist — a real-time voice AI age
 
 ## Current Status
 
-The **FastAPI backend foundation**, **Neon PostgreSQL + pgvector integration**, and **Lead Management API (`POST /api/v1/leads`)** are complete and verified:
+The **FastAPI backend foundation**, **Neon PostgreSQL + pgvector integration**, **Lead Management API (`POST /api/v1/leads`)**, and **CORS + basic abuse protection** are complete and verified:
 
 - Centralized environment configuration via Pydantic Settings (`app/core/config.py`, `utf-8-sig` BOM-safe)
+- Strict, exact-origin `CORSMiddleware` (no wildcards, `allow_credentials=False`, exposes `Retry-After`)
+- Lightweight single-process in-memory rate limiter for `POST /api/v1/leads` (`5` requests / `600s` per client IP)
+- Hidden `website` honeypot field on `LeadCreateRequest` (never persisted, silently filtered)
 - Async SQLAlchemy 2.x + Psycopg 3 engine (`postgresql+psycopg://`) over Neon pooled connection (`DATABASE_URL`)
 - Alembic async migrations over direct connection (`DATABASE_URL_UNPOOLED`), currently at revision `261d68c7e6fe` (`create leads table`) on the Neon `development` branch
-- `Lead` SQLAlchemy ORM model (`leads` table) aligned with the CloverScale website contact form
-- Public `POST /api/v1/leads` endpoint with strict Pydantic validation (`EmailStr`, length caps, phone validation, `extra="forbid"`), server-assigned `status="new"` and `source="website"`, and minimal safe response
 - Read-only `pgvector` extension verification (`vector` `0.8.7` confirmed on `development` branch)
 - Structured logging (`app/core/logging.py`) and consistent JSON error handlers (`app/core/exceptions.py`)
 - Mocked unit test suite (`backend/tests/`) + opt-in live Neon integration tests
 - Ruff lint/format and Pytest configuration (`backend/pyproject.toml`)
 
-> Lead listing/admin CRUD, authentication, rate limiting, Make.com webhooks, RAG pipelines, LangGraph workflows, LiveKit voice transport, and frontend wiring are **not yet implemented**.
+> This is **basic** abuse protection, not complete bot/spam prevention. Lead listing/admin CRUD, authentication, distributed rate limiting, Make.com webhooks, RAG pipelines, LangGraph workflows, LiveKit voice transport, and frontend wiring are **not yet implemented**.
 
 ## Folder Structure
 
@@ -27,13 +28,13 @@ ai-receptionist/
 ├── .gitignore
 ├── README.md
 ├── backend/
-│   ├── alembic.ini         # Alembic config (blank sqlalchemy.url; loaded via settings)
+│   ├── alembic.ini
 │   ├── alembic/
-│   │   ├── env.py          # Async migration runner using DATABASE_URL_UNPOOLED
+│   │   ├── env.py
 │   │   ├── script.py.mako
 │   │   └── versions/
 │   │       └── 261d68c7e6fe_create_leads_table.py
-│   ├── pyproject.toml      # Pytest & Ruff configuration
+│   ├── pyproject.toml
 │   ├── requirements.txt
 │   ├── app/
 │   │   ├── main.py
@@ -45,34 +46,25 @@ ai-receptionist/
 │   │   ├── core/
 │   │   │   ├── config.py
 │   │   │   ├── exceptions.py
-│   │   │   └── logging.py
+│   │   │   ├── logging.py
+│   │   │   └── rate_limit.py
 │   │   ├── database/
-│   │   │   ├── __init__.py
-│   │   │   ├── base.py     # Declarative Base + naming convention
-│   │   │   ├── health.py   # SELECT 1 probe & read-only pgvector check
-│   │   │   └── session.py  # Lazy async engine, session factory, dependency
 │   │   ├── models/
-│   │   │   ├── __init__.py
-│   │   │   └── lead.py     # Lead ORM model (leads table)
-│   │   ├── schemas/
-│   │   │   ├── __init__.py
-│   │   │   └── lead.py     # LeadCreateRequest / LeadCreateResponse
-│   │   ├── agents/         # Reserved for future LangGraph agents
-│   │   ├── rag/            # Reserved for future retrieval pipeline
-│   │   ├── services/       # Reserved for future business services
-│   │   ├── tools/          # Reserved for future agent tools
-│   │   └── voice/          # Reserved for future real-time voice pipeline
+│   │   │   └── lead.py
+│   │   └── schemas/
+│   │       └── lead.py
 │   └── tests/
 │       ├── test_database.py
 │       ├── test_health.py
 │       ├── test_leads.py
-│       └── test_root.py
+│       ├── test_root.py
+│       └── test_security.py
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── DECISIONS.md
 │   └── IMPLEMENTATION_PLAN.md
-├── knowledge-base/         # Reserved for future RAG documents
-└── scripts/                # Reserved for future helper scripts
+├── knowledge-base/
+└── scripts/
 ```
 
 ## Available Endpoints
@@ -82,56 +74,57 @@ ai-receptionist/
 | `GET` | `/` | Root API status and metadata |
 | `GET` | `/api/v1/health` | Application health + sanitized `database` connectivity status (`200 OK`) |
 | `GET` | `/api/v1/health/db` | Dedicated DB + read-only `pgvector` readiness check (`200 OK` / `503 Service Unavailable`) |
-| `POST` | `/api/v1/leads` | Public lead submission endpoint (`201 Created`, returns `id`, `status`, `created_at` only) |
+| `POST` | `/api/v1/leads` | Public lead submission endpoint (`201 Created`, rate limited `5 / 600s`, honeypot filtered) |
 | `GET` | `/docs` | Swagger UI documentation |
 | `GET` | `/redoc` | ReDoc documentation |
 | `GET` | `/openapi.json` | OpenAPI JSON schema |
 
-### Lead Submission Flow
+## CORS Configuration
+
+Default approved origins (`CORS_ALLOWED_ORIGINS`, comma-separated exact origins only):
+
+- `https://cloverscale.in`
+- `https://www.cloverscale.in`
+- `http://localhost:3000`
+- `http://127.0.0.1:3000`
+
+Settings reject wildcards (`*` and `*.vercel.app`). To allow a specific Vercel preview deployment, add its exact origin to `CORS_ALLOWED_ORIGINS` in the environment:
 
 ```text
-CloverScale Contact Form (future wiring)
-  → POST /api/v1/leads
-  → Pydantic validation (extra="forbid", EmailStr, length & phone checks)
-  → Server assigns id (UUID), status="new", source="website"
-  → Async SQLAlchemy insert + commit on Neon PostgreSQL (`leads`)
-  → Returns 201 Created { id, status, created_at }
-  → Future Make.com webhook trigger
+CORS_ALLOWED_ORIGINS=https://cloverscale.in,https://www.cloverscale.in,https://my-exact-preview.vercel.app
 ```
 
-**Privacy & Security Note:** No public `GET /api/v1/leads`, retrieval, update, or delete routes exist. Lead read/manage endpoints will only be added after authentication and authorization are built for the admin/CRM dashboard. Rate limiting and anti-spam protection (e.g., honeypot/throttling) are documented as future production-hardening work.
+- `allow_credentials=False` (no cookie authentication)
+- Allowed methods: `GET`, `POST`, `OPTIONS`
+- Allowed headers: `Content-Type`, `Authorization`
+- Exposed headers: `Retry-After`
 
-## Neon Database Strategy
+## Basic Abuse Protection (`POST /api/v1/leads`)
 
-Two Neon PostgreSQL branches are used:
+### 1. In-Memory Rate Limiter
 
-- **`development`** (`br-round-thunder-bslg3wlu`): Used for all local development, testing, and migrations. Local `ai-receptionist/.env` stores only `development` credentials.
-- **`production`**: Reserved strictly for production deployments. Never place production credentials in local dev `.env` files.
+- Default policy: **`5` requests per `600` seconds (10 minutes)** per client IP (`LEAD_RATE_LIMIT_MAX_REQUESTS`, `LEAD_RATE_LIMIT_WINDOW_SECONDS`).
+- Returns **`429 Too Many Requests`** with `Retry-After` header before any database insert occurs.
+- Uses a monotonic clock, `asyncio.Lock`, expired-entry sweeps, and a key cap (`LEAD_RATE_LIMIT_MAX_KEYS=10000`).
+- Does **not** apply to health endpoints and does **not** log client IP addresses.
+- **Trusted proxy handling:** `X-Forwarded-For` is **ignored by default** (`TRUSTED_PROXY_IPS=""`). Before deploying behind a reverse proxy (e.g., Render/Railway/Nginx/Cloudflare), set `TRUSTED_PROXY_IPS` to the exact comma-separated IP(s) of the proxy hop.
+- **Limitations:** Counters reset on process restart and are not shared across multiple workers or instances. Replace with a distributed store (e.g., Redis/edge throttling) before horizontally scaling.
 
-| Env Var | Connection Type | Used By |
-| --- | --- | --- |
-| `DATABASE_URL` | Pooled (`-pooler` / PgBouncer) | FastAPI runtime (`prepare_threshold=None`) |
-| `DATABASE_URL_UNPOOLED` | Direct | Alembic migrations (`pool.NullPool`) |
+### 2. Honeypot Field (`website`)
 
-## Running the Backend (Windows PowerShell)
+- Optional `website` field (default `""`, max `255` chars) on `LeadCreateRequest`.
+- Non-empty values are silently dropped (no DB row created) while returning the normal `201` response shape without revealing spam checks.
+- The `website` value is never stored in PostgreSQL or echoed back.
+- **Frontend integration note (not implemented yet):** Add a visually hidden, non-required `website` input (`aria-hidden="true"`, `tabIndex={-1}`, `autoComplete="off"`) outside visible form fields in the Next.js contact form.
 
-```powershell
-Set-Location "C:\Users\kv997\Downloads\Startup\CloverScale\ai-receptionist\backend"
-.\.venv\Scripts\Activate.ps1
-python -m uvicorn app.main:app --reload
-```
-
-## Database Migrations (Alembic)
-
-```powershell
-python -m alembic current
-python -m alembic revision --autogenerate -m "describe change"
-python -m alembic upgrade head
-```
+> Remaining production anti-spam needs: distributed rate limiting, challenge/bot mitigation if abuse occurs, and monitoring/alerting on abnormal submission volume.
 
 ## Running Tests & Code Quality
 
 ```powershell
+Set-Location "C:\Users\kv997\Downloads\Startup\CloverScale\ai-receptionist\backend"
+.\.venv\Scripts\Activate.ps1
+
 # Unit tests (mocked — no live Neon DB required)
 python -m pytest -q
 

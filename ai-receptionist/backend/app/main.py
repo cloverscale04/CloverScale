@@ -3,10 +3,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.api.router import api_router
-from app.core.config import settings
+from app.core.config import Settings, settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.database.session import dispose_engine
@@ -40,13 +41,14 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         logger.info("Shutting down %s", settings.app_name)
 
 
-def create_app() -> FastAPI:
+def create_app(app_settings: Settings | None = None) -> FastAPI:
     """Create and configure the FastAPI application instance."""
-    configure_logging(settings.log_level)
+    cfg = app_settings or settings
+    configure_logging(cfg.log_level)
 
     application = FastAPI(
-        title=settings.app_name,
-        version=settings.app_version,
+        title=cfg.app_name,
+        version=cfg.app_version,
         description="AI-powered voice receptionist API for CloverScale.",
         docs_url="/docs",
         redoc_url="/redoc",
@@ -55,7 +57,17 @@ def create_app() -> FastAPI:
     )
 
     register_exception_handlers(application)
-    application.include_router(api_router, prefix=settings.api_v1_prefix)
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cfg.cors_origins_list,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
+        expose_headers=["Retry-After"],
+    )
+
+    application.include_router(api_router, prefix=cfg.api_v1_prefix)
 
     @application.get(
         "/",
@@ -65,10 +77,10 @@ def create_app() -> FastAPI:
     )
     async def root() -> RootResponse:
         return RootResponse(
-            message=f"Welcome to {settings.app_name} API",
-            service=settings.app_name,
-            version=settings.app_version,
-            environment=settings.app_env,
+            message=f"Welcome to {cfg.app_name} API",
+            service=cfg.app_name,
+            version=cfg.app_version,
+            environment=cfg.app_env,
             status="running",
             docs="/docs",
         )
