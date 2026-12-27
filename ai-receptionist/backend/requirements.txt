@@ -1,7 +1,7 @@
 fastapi[standard]
 pydantic-settings
 python-dotenv
-sqlalchemy
+sqlalchemy[asyncio]
 psycopg[binary]
 alembic
 langgraph
