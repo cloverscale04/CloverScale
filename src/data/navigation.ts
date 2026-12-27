@@ -39,7 +39,7 @@ export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61595310337
 
 export const NAV_LINKS: readonly NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/#about" },
+  { label: "About", href: "/about" },
   {
     label: "Services",
     href: "/#services",

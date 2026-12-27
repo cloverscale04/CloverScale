@@ -1,15 +1,14 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
-import { gsap, ScrollTrigger, ensureGsapRegistered, useGSAP } from "@/lib/gsap";
+import { type ReactNode, useRef } from "react";
+import { gsap, ensureGsapRegistered, useGSAP } from "@/lib/gsap";
 
 interface FooterSpotlightProps {
   children: ReactNode;
 }
 
 /**
- * Interactive emerald-green radial spotlight and gentle ScrollTrigger reveal
- * for the dark CloverScale footer.
+ * Footer container with gentle ScrollTrigger reveal and static dark-green gradient.
  */
 export function FooterSpotlight({ children }: FooterSpotlightProps) {
   const containerRef = useRef<HTMLElement>(null);
@@ -46,94 +45,9 @@ export function FooterSpotlight({ children }: FooterSpotlightProps) {
           },
         },
       );
-
-      return () => {
-        ScrollTrigger.getAll().forEach((t) => {
-          if (t.trigger === container) t.kill();
-        });
-      };
     },
     { scope: containerRef },
   );
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const isReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
-
-    if (isReducedMotion || isTouchDevice) {
-      return;
-    }
-
-    let targetX = el.clientWidth * 0.5;
-    let targetY = el.clientHeight * 0.35;
-    let currentX = targetX;
-    let currentY = targetY;
-    let targetOpacity = 0;
-    let currentOpacity = 0;
-    let rafId = 0;
-    let active = false;
-
-    const tick = () => {
-      currentX += (targetX - currentX) * 0.12;
-      currentY += (targetY - currentY) * 0.12;
-      currentOpacity += (targetOpacity - currentOpacity) * 0.1;
-
-      el.style.setProperty("--spotlight-x", `${currentX.toFixed(1)}px`);
-      el.style.setProperty("--spotlight-y", `${currentY.toFixed(1)}px`);
-      el.style.setProperty("--spotlight-opacity", currentOpacity.toFixed(3));
-
-      const settled =
-        Math.abs(targetX - currentX) < 0.25 &&
-        Math.abs(targetY - currentY) < 0.25 &&
-        Math.abs(targetOpacity - currentOpacity) < 0.005;
-
-      if (!settled && active) {
-        rafId = requestAnimationFrame(tick);
-      } else if (!active && currentOpacity < 0.01) {
-        el.style.setProperty("--spotlight-opacity", "0");
-        rafId = 0;
-      } else if (active) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const startLoop = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-      targetY = e.clientY - rect.top;
-      targetOpacity = 1;
-      active = true;
-      startLoop();
-    };
-
-    const onPointerLeave = () => {
-      targetOpacity = 0;
-      active = false;
-      startLoop();
-    };
-
-    el.addEventListener("pointermove", onPointerMove, { passive: true });
-    el.addEventListener("pointerleave", onPointerLeave, { passive: true });
-
-    return () => {
-      el.removeEventListener("pointermove", onPointerMove);
-      el.removeEventListener("pointerleave", onPointerLeave);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   return (
     <footer
@@ -151,17 +65,6 @@ export function FooterSpotlight({ children }: FooterSpotlightProps) {
         style={{
           background:
             "radial-gradient(circle, rgba(16, 59, 39, 0.7) 0%, rgba(7, 28, 19, 0.2) 55%, transparent 75%)",
-        }}
-      />
-
-      {/* Interactive pointer-following soft radial emerald spotlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: "var(--spotlight-opacity, 0)",
-          background:
-            "radial-gradient(520px circle at var(--spotlight-x, 50%) var(--spotlight-y, 40%), rgba(34, 197, 94, 0.14) 0%, rgba(16, 59, 39, 0.22) 32%, transparent 72%)",
         }}
       />
 

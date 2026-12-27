@@ -1,31 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Environment, Lightformer } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { LOGO_3D_SHAPES, LOGO_COLOR_GRID } from "@/data/logo3dPaths";
-
-const CLOVER_BRIGHT_GREEN = new THREE.Color("#28b008");
-const CLOVER_FOREST_GREEN = new THREE.Color("#063818");
-
-function decodeColorMask(): Uint8Array {
-  const { width, height, startBit, rle } = LOGO_COLOR_GRID;
-  const mask = new Uint8Array(width * height);
-  let bit: number = startBit;
-  let idx = 0;
-  for (const run of rle) {
-    mask.fill(bit, idx, idx + run);
-    idx += run;
-    bit = bit === 1 ? 0 : 1;
-  }
-  return mask;
-}
+import { LOGO_3D_SHAPES } from "@/data/logo3dPaths";
 
 function Logo3DMesh({ hovered }: { hovered: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const reducedMotionRef = useRef(false);
+
+  const texture = useTexture("/images/brand/logo-transparent.png", (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+  });
 
   useEffect(() => {
     reducedMotionRef.current = window.matchMedia(
@@ -56,41 +45,43 @@ function Logo3DMesh({ hovered }: { hovered: boolean }) {
     });
 
     const geo = new THREE.ExtrudeGeometry(shapes, {
-      depth: 0.3,
+      depth: 0.16,
       bevelEnabled: true,
-      bevelThickness: 0.032,
-      bevelSize: 0.022,
+      bevelThickness: 0.016,
+      bevelSize: 0.011,
       bevelSegments: 3,
-      curveSegments: 6,
+      curveSegments: 8,
     });
 
-    // Map each vertex (x, y) to its corresponding color in logo.png before centering
-    const mask = decodeColorMask();
+    geo.computeVertexNormals();
+
+    // Map exact (u, v) coordinates from logo-transparent.png onto front, back, and sides
     const pos = geo.getAttribute("position");
+    const norm = geo.getAttribute("normal");
     if (pos) {
-      const colors = new Float32Array(pos.count * 3);
-      const { width: gw, height: gh } = LOGO_COLOR_GRID;
+      const uvs = new Float32Array(pos.count * 2);
       const normWidth = 5.6;
       const normHeight = 5.6 * (416 / 624);
 
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i);
         const vy = pos.getY(i);
-        const u = vx / normWidth + 0.5;
-        const v = 0.5 - vy / normHeight;
-        const gx = Math.min(gw - 1, Math.max(0, Math.round(u * (gw - 1))));
-        const gy = Math.min(gh - 1, Math.max(0, Math.round(v * (gh - 1))));
-        const c =
-          mask[gy * gw + gx] === 1 ? CLOVER_BRIGHT_GREEN : CLOVER_FOREST_GREEN;
-        colors[i * 3] = c.r;
-        colors[i * 3 + 1] = c.g;
-        colors[i * 3 + 2] = c.b;
+        let u = vx / normWidth + 0.5;
+        const v = 0.5 + vy / normHeight;
+
+        // Un-mirror back face so CLOVERSCALE reads cleanly from both sides
+        if (norm && norm.getZ(i) < -0.5) {
+          u = 1 - u;
+        }
+
+        uvs[i * 2] = Math.min(1, Math.max(0, u));
+        uvs[i * 2 + 1] = Math.min(1, Math.max(0, v));
       }
 
-      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
     }
+
     geo.center();
-    geo.computeVertexNormals();
     return geo;
   }, []);
 
@@ -104,20 +95,20 @@ function Logo3DMesh({ hovered }: { hovered: boolean }) {
     const group = groupRef.current;
     if (!group || reducedMotionRef.current) return;
 
-    const speed = hovered ? 1.15 : 0.55;
+    const speed = hovered ? 0.9 : 0.42;
     group.rotation.y += delta * speed;
-    group.rotation.x = Math.sin(state.clock.elapsedTime * 0.7) * 0.14;
+    group.rotation.x = Math.sin(state.clock.elapsedTime * 0.65) * 0.08;
   });
 
   return (
     <group ref={groupRef}>
       <mesh geometry={geometry}>
         <meshStandardMaterial
+          map={texture}
           color="#ffffff"
-          vertexColors
-          metalness={0.18}
-          roughness={0.34}
-          envMapIntensity={0.8}
+          metalness={0.05}
+          roughness={0.68}
+          envMapIntensity={0.2}
         />
       </mesh>
     </group>
@@ -125,8 +116,8 @@ function Logo3DMesh({ hovered }: { hovered: boolean }) {
 }
 
 /**
- * True 3D extruded & beveled CloverScale logo in the footer,
- * inspired by 3DLogoLab.png with cut-to-cut silhouette and transparent background.
+ * True 3D extruded CloverScale logo in the footer,
+ * UV-mapped with logo-transparent.png to preserve exact brand colors and mascot details.
  */
 export function FooterLogo3D() {
   const [mounted, setMounted] = useState(false);
@@ -143,22 +134,22 @@ export function FooterLogo3D() {
       aria-label="CloverScale Home"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="group relative block h-32 w-56 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 focus-visible:rounded-2xl sm:h-36 sm:w-64"
+      className="group relative block h-24 w-44 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 focus-visible:rounded-2xl sm:h-28 sm:w-48"
     >
-      {/* Subtle ambient emerald glow behind the 3D mesh */}
+      {/* Subtle soft backdrop glow so dark-green CLOVERSCALE lettering remains legible on the dark footer */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2 rounded-full opacity-45 blur-2xl transition-opacity duration-300 group-hover:opacity-80"
+        className="pointer-events-none absolute inset-3 rounded-full opacity-35 blur-2xl transition-opacity duration-300 group-hover:opacity-55"
         style={{
           background:
-            "radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, transparent 70%)",
+            "radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(52, 211, 153, 0.14) 55%, transparent 75%)",
         }}
       />
 
       {mounted && (
         <Canvas
           dpr={[1, 2]}
-          camera={{ position: [0, 0, 5.4], fov: 38 }}
+          camera={{ position: [0, 0, 6.2], fov: 35 }}
           gl={{
             alpha: true,
             antialias: true,
@@ -166,51 +157,21 @@ export function FooterLogo3D() {
           }}
           className="h-full w-full"
         >
-          <ambientLight intensity={0.45} />
+          <ambientLight intensity={1.8} />
           <directionalLight
-            position={[4, 5, 6]}
-            intensity={2.2}
+            position={[2, 4, 6]}
+            intensity={1.15}
             color="#ffffff"
           />
           <directionalLight
-            position={[-5, -2, 4]}
-            intensity={1.1}
-            color="#6ee7b7"
-          />
-          <directionalLight
-            position={[0, 4, -6]}
-            intensity={1.4}
-            color="#d1fae5"
+            position={[-2, -2, -5]}
+            intensity={0.95}
+            color="#ffffff"
           />
 
-          <Environment resolution={128}>
-            <Lightformer
-              form="rect"
-              intensity={2.5}
-              color="#ffffff"
-              position={[0, 4, 4]}
-              scale={[8, 3, 1]}
-              target={[0, 0, 0]}
-            />
-            <Lightformer
-              form="rect"
-              intensity={1.8}
-              color="#a7f3d0"
-              position={[-5, 0, 2]}
-              scale={[4, 6, 1]}
-              target={[0, 0, 0]}
-            />
-            <Lightformer
-              form="rect"
-              intensity={1.6}
-              color="#ffffff"
-              position={[5, -2, -3]}
-              scale={[5, 4, 1]}
-              target={[0, 0, 0]}
-            />
-          </Environment>
-
-          <Logo3DMesh hovered={hovered} />
+          <Suspense fallback={null}>
+            <Logo3DMesh hovered={hovered} />
+          </Suspense>
         </Canvas>
       )}
     </Link>

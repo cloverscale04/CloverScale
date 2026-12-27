@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { Phone } from "lucide-react";
 
-/**
- * Sticky bottom-right call icon button linking to /call.
- */
 export function StickyCallButton() {
   return (
     <Link
