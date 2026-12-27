@@ -2,12 +2,12 @@
 
 ## Scope
 
-This document describes the **currently implemented** FastAPI backend foundation and Neon PostgreSQL + `pgvector` integration in `ai-receptionist/backend/`. Higher-level layers (business ORM models, lead management, RAG pipelines, LangGraph orchestration, LiveKit voice streaming, and frontend integration) remain reserved for future phases.
+This document describes the **currently implemented** FastAPI backend foundation, Neon PostgreSQL + `pgvector` integration, and Lead Management API (`POST /api/v1/leads`). Lead admin/CRUD, authentication, rate limiting, Make.com automation, RAG pipelines, LangGraph workflows, LiveKit voice transport, and frontend wiring are future phases.
 
-## High-Level Request & Database Flow
+## High-Level Request & Data Flow
 
 ```text
-Client / Browser
+Client / CloverScale Website
       │
       ▼
 Uvicorn ASGI Server
@@ -23,59 +23,56 @@ FastAPI App (app/main.py — create_app())
   │     └── Unhandled Exception      ──► logged + generic 500 envelope
   ├── GET /  (RootResponse)
   └── api_router (app/api/router.py, prefix=settings.api_v1_prefix)
-        └── health.router (app/api/routes/health.py)
-              ├── GET /health     ──► App health + SELECT 1 status
-              └── GET /health/db  ──► SELECT 1 + pg_extension ('vector') check
-
-Async Database Layer (app/database/)
-  ├── base.py     ──► SQLAlchemy DeclarativeBase + MetaData naming convention
-  ├── session.py  ──► Lazy singleton AsyncEngine (postgresql+psycopg://, pooled URL)
-  │                   + async_sessionmaker + get_db_session() + dispose_engine()
-  └── health.py   ──► Sanitized SELECT 1 probe + read-only pgvector metadata check
-
-Migrations (backend/alembic/)
-  └── env.py      ──► Async Alembic runner using DATABASE_URL_UNPOOLED (NullPool)
-                      target_metadata = app.models.Base.metadata
+        ├── health.router (app/api/routes/health.py)
+        │     ├── GET /health     ──► App health + SELECT 1 status
+        │     └── GET /health/db  ──► SELECT 1 + pg_extension ('vector') check
+        └── leads.router (app/api/routes/leads.py)
+              └── POST /leads     ──► LeadCreateRequest validation
+                                  ──► Lead ORM insert (status="new", source="website")
+                                  ──► 201 Created { id, status, created_at }
 ```
+
+## Leads Schema (`leads` table)
+
+Created by Alembic revision `261d68c7e6fe` (`create leads table`) on Neon `development` (`br-round-thunder-bslg3wlu`):
+
+| Column | Type | Nullable | Default / Index |
+| --- | --- | --- | --- |
+| `id` | `UUID` | No | PK (`pk_leads`), Python `uuid.uuid4` |
+| `full_name` | `VARCHAR(150)` | No | — |
+| `email` | `VARCHAR(254)` | No | Indexed (`ix_leads_email`), **non-unique** |
+| `phone` | `VARCHAR(32)` | Yes | International format allowed (7–20 digits) |
+| `company` | `VARCHAR(150)` | Yes | — |
+| `service_interest` | `VARCHAR(500)` | Yes | Flexible string (single or multi-service) |
+| `budget` | `VARCHAR(64)` | Yes | Aligned with Next.js contact form |
+| `timeline` | `VARCHAR(64)` | Yes | Aligned with Next.js contact form |
+| `referral_source` | `VARCHAR(100)` | Yes | Aligned with Next.js contact form |
+| `message` | `TEXT` | No | Max `5000` chars enforced at API layer |
+| `status` | `VARCHAR(32)` | No | Server default `'new'`, indexed (`ix_leads_status`) |
+| `source` | `VARCHAR(50)` | No | Server default `'website'`, indexed (`ix_leads_source`) |
+| `created_at` | `TIMESTAMPTZ` | No | Server default `now()`, indexed (`ix_leads_created_at`) |
+| `updated_at` | `TIMESTAMPTZ` | No | Server default `now()`, `onupdate=func.now()` |
 
 ## Module Responsibilities
 
 | Module | Responsibility |
 | --- | --- |
-| `app/main.py` | Application factory (`create_app()`), lifespan logging & engine disposal, OpenAPI metadata, global router mount, and root `GET /`. |
-| `app/core/config.py` | Central `Settings` (`pydantic-settings`, `utf-8-sig` encoding) loading `ai-receptionist/.env`. Masks `DATABASE_URL` / `DATABASE_URL_UNPOOLED` via `SecretStr`, normalizes URLs to `postgresql+psycopg://`, and enforces `sslmode=require` on non-local hosts. |
-| `app/core/logging.py` | Idempotent standard-library logging configuration (`stdout`, timestamped format). |
-| `app/core/exceptions.py` | Uniform JSON error envelope (`{"error": {"code", "message", "details?"}}`). |
-| `app/database/base.py` | Shared `Base(DeclarativeBase)` with deterministic constraint naming conventions (`ix`, `uq`, `ck`, `fk`, `pk`). |
-| `app/database/session.py` | Lazy singleton `AsyncEngine` with `pool_pre_ping`, conservative pool limits, `connect_timeout`, and automatic `prepare_threshold=None` for PgBouncer `-pooler` hosts. Provides `get_db_session()` (rollback on error) and `dispose_engine()`. |
-| `app/database/health.py` | Lightweight `SELECT 1` connectivity probe (returning latency ms and sanitized status) and read-only `pg_extension` check for `vector`. Never exposes credentials or raw exception strings. |
-| `app/models/__init__.py` | Re-exports `Base` so future ORM model imports register cleanly onto `Base.metadata` for Alembic autogenerate. |
-| `app/api/router.py` | Aggregates versioned sub-routers under `settings.api_v1_prefix`. |
-| `app/api/routes/health.py` | Exposes backward-compatible `GET /api/v1/health` (app health + DB status) and `GET /api/v1/health/db` (`200`/`503` readiness probe including `pgvector`). |
-| `backend/alembic/env.py` | Async Alembic runner wired to `DATABASE_URL_UNPOOLED` (`NullPool`), `Base.metadata`, and `WindowsSelectorEventLoopPolicy` on Windows. |
+| `app/main.py` | Application factory (`create_app()`), lifespan logging & engine disposal, OpenAPI metadata, router mount, and root `GET /`. |
+| `app/core/config.py` | Central `Settings` (`pydantic-settings`, `utf-8-sig`) loading `ai-receptionist/.env`, `SecretStr` URL masking, URL normalization, and SSL enforcement. |
+| `app/core/logging.py` | Idempotent standard-library logging configuration. |
+| `app/core/exceptions.py` | Uniform JSON error envelope. |
+| `app/database/base.py` | Shared `Base(DeclarativeBase)` with deterministic constraint naming conventions. |
+| `app/database/session.py` | Lazy singleton `AsyncEngine` (`prepare_threshold=None` for PgBouncer `-pooler` hosts), `get_db_session()`, and `dispose_engine()`. |
+| `app/database/health.py` | Sanitized `SELECT 1` probe and read-only `pg_extension` check for `vector`. |
+| `app/models/lead.py` | `Lead` ORM model mapped to `leads`. |
+| `app/models/__init__.py` | Imports `Base` and `Lead` so Alembic autogenerate discovers all tables. |
+| `app/schemas/lead.py` | `LeadCreateRequest` (`extra="forbid"`, `EmailStr`, whitespace trimming, phone check) and minimal `LeadCreateResponse`. |
+| `app/api/routes/leads.py` | Public `POST /api/v1/leads` endpoint with server-assigned defaults, rollback on DB failure, and zero PII logging. |
+| `backend/alembic/env.py` | Async Alembic runner over `DATABASE_URL_UNPOOLED` (`NullPool`, `WindowsSelectorEventLoopPolicy` on Windows). |
 
-## Neon PostgreSQL Branch & Connection Architecture
+## Security & Privacy Model
 
-- **`development` branch:** Target for local development, integration testing, and upcoming schema migrations.
-- **`production` branch:** Isolated for production only; never referenced in local `.env`.
-- **Runtime (pooled):** `DATABASE_URL` (PgBouncer `-pooler` endpoint) with `prepare_threshold=None` to prevent prepared-statement collisions across pooled transactions.
-- **Migrations (direct):** `DATABASE_URL_UNPOOLED` with `pool.NullPool` so DDL runs directly against PostgreSQL.
-- **SSL:** Neon URLs require SSL (`sslmode=require&channel_binding=require`). `normalize_database_url()` enforces `sslmode=require` on non-local hosts when absent.
-- **`pgvector`:** Already installed (`0.8.7`) on the `development` branch; verified via read-only `pg_extension` query. Never created automatically at startup.
-
-## Security & Secrets Hygiene
-
-- `.env` and `.venv/` are git-ignored; `.env.example` contains placeholders only.
-- `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are typed as `SecretStr` so credentials do not leak via `repr(settings)` or validation errors.
-- Database health handlers log only exception class names (`type(exc).__name__`) and return generic client-safe messages.
-- `alembic.ini` leaves `sqlalchemy.url` intentionally blank.
-
-## Reserved Directories (Not Yet Implemented)
-
-- `app/services/`, `app/rag/`, `app/agents/`, `app/tools/`, `app/voice/`, `knowledge-base/`, `scripts/`.
-
-## Testing & Code Quality
-
-- `backend/pyproject.toml` configures Pytest (`testpaths = ["tests"]`, `pythonpath = ["."]`, `asyncio_mode = "auto"`) and Ruff (`target-version = "py312"`, `E`, `F`, `I`, `UP`).
-- Automated unit tests are fully mocked and run offline with zero Neon dependency.
-- Live Neon connectivity + `pgvector` checks are opt-in via `RUN_DB_INTEGRATION_TESTS=1`.
+- **Write-only public surface:** Only `POST /api/v1/leads` is exposed. No `GET`, `PATCH`, `PUT`, or `DELETE` routes exist until authentication/authorization is added.
+- **Strict input boundary:** `extra="forbid"` rejects client-supplied `status`, `source`, `id`, `created_at`, or `updated_at`. All DB queries use SQLAlchemy parameterized operations.
+- **Minimal response & zero PII logs:** Response returns only `{ id, status, created_at }`. Error logs record only exception class names (`type(exc).__name__`).
+- **Known future hardening:** Rate limiting, anti-spam/bot protection, CORS allow-listing for the website domain, and authentication for admin CRM routes.
