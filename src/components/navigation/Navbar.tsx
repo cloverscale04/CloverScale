@@ -56,7 +56,6 @@ function getActiveNavLabel(pathname: string, hash: string): string | null {
     return "Home";
   }
 
-  // Match dedicated routes mirroring hash targets (e.g. "/about", "/portfolio/case-1").
   for (const item of NAV_LINKS) {
     if (!item.href.startsWith("/#")) continue;
     const segment = item.href.slice(2).toLowerCase();

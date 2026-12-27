@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: "CloverScale — Digital Agency",
   description:
     "Building digital experiences and growth strategies that move brands forward.",
+  icons: {
+    icon: "/images/brand/logo-transparent.png",
+    shortcut: "/images/brand/logo-transparent.png",
+    apple: "/images/brand/logo-transparent.png",
+  },
 };
 
 export default function RootLayout({

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
 import {
   FacebookIcon,
   InstagramIcon,
   LinkedInIcon,
+  ZohoMailIcon,
 } from "@/components/icons/SocialIcons";
 import {
   FACEBOOK_URL,
@@ -135,10 +135,7 @@ export function Footer() {
               aria-label={`Email ${PLACEHOLDER_EMAIL}`}
               className="group mt-5 inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-[#d9e4dd] transition-all duration-200 hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-300"
             >
-              <Mail
-                className="h-4 w-4 shrink-0 text-emerald-400/85 transition-colors group-hover:text-emerald-300"
-                aria-hidden="true"
-              />
+              <ZohoMailIcon className="h-4 w-4 shrink-0" />
               <span className="truncate">{PLACEHOLDER_EMAIL}</span>
             </a>
           </div>

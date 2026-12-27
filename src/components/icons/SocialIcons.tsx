@@ -57,3 +57,30 @@ export function LinkedInIcon({ className = "h-4 w-4" }: SocialIconProps) {
     </svg>
   );
 }
+
+export function ZohoMailIcon({ className = "h-4 w-4" }: SocialIconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect
+        x="2"
+        y="4.5"
+        width="20"
+        height="15"
+        rx="2.5"
+        fill="#FACC15"
+      />
+      <path
+        d="M3.2 6.2L11.1 12.4C11.63 12.82 12.37 12.82 12.9 12.4L20.8 6.2"
+        stroke="#0A1610"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

@@ -46,7 +46,6 @@ export const NAV_LINKS: readonly NavItem[] = [
     hasDropdown: true,
     dropdown: "services",
   },
-  { label: "Portfolio", href: "/#portfolio" },
   {
     label: "Contact Us",
     href: "/contact",

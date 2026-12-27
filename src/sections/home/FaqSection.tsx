@@ -7,7 +7,7 @@ import { PLACEHOLDER_EMAIL } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
 export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Mail } from "lucide-react";
 import { ContactForm } from "@/components/forms/ContactForm";
 import {
   FacebookIcon,
   InstagramIcon,
   LinkedInIcon,
+  ZohoMailIcon,
 } from "@/components/icons/SocialIcons";
 import { DIRECT_CONTACT_DETAILS } from "@/data/contact";
 
@@ -74,8 +74,8 @@ export default function ContactPage() {
               <div className="mt-5 space-y-3">
                 {/* Business Email */}
                 <div className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-[#050706]/55 px-4 py-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-400/25 bg-emerald-500/10 text-emerald-300">
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#071C13]/12 bg-[#F0F7F3]">
+                    <ZohoMailIcon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
                     <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-emerald-300/80">

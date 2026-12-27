@@ -1,11 +1,12 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   FacebookIcon,
   InstagramIcon,
   LinkedInIcon,
+  ZohoMailIcon,
 } from "@/components/icons/SocialIcons";
 import { CONTACT_LIST, type ContactIconKey } from "@/data/navigation";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,7 @@ const CONTACT_ICONS: Record<
   instagram: InstagramIcon,
   facebook: FacebookIcon,
   linkedin: LinkedInIcon,
-  email: Mail,
+  email: ZohoMailIcon,
 };
 
 interface ContactDropdownProps {
