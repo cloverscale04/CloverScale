@@ -82,7 +82,7 @@ export function Navbar() {
   const listRef = useRef<HTMLUListElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<Partial<Record<string, HTMLLIElement | null>>>({});
-  const triggerRefs = useRef<Partial<Record<DropdownKey, HTMLButtonElement | null>>>({});
+  const triggerRefs = useRef<Partial<Record<DropdownKey, HTMLElement | null>>>({});
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const indicatorShownRef = useRef(false);
   const springRef = useRef({
@@ -631,7 +631,7 @@ export function Navbar() {
 
   const handleTriggerKeyDown = (
     key: DropdownKey,
-    e: ReactKeyboardEvent<HTMLButtonElement>,
+    e: ReactKeyboardEvent<HTMLElement>,
   ) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -807,72 +807,38 @@ export function Navbar() {
                     }
                   }}
                 >
-                  {dropdownKey === "contact" ? (
-                    <Link
-                      href={item.href}
-                      aria-expanded={isOpen}
-                      aria-haspopup="menu"
-                      aria-current={isActive ? "page" : undefined}
-                      onFocus={() => moveIndicatorTo(item.label)}
-                      onClick={() => {
-                        closeDesktopDropdown();
-                        setActiveHash("");
-                      }}
+                  <Link
+                    ref={(el) => {
+                      triggerRefs.current[dropdownKey] = el;
+                    }}
+                    href={item.href}
+                    aria-expanded={isOpen}
+                    aria-haspopup="menu"
+                    aria-current={isActive ? "page" : undefined}
+                    onFocus={() => moveIndicatorTo(item.label)}
+                    onClick={() => {
+                      closeDesktopDropdown();
+                      setActiveHash("");
+                    }}
+                    onKeyDown={(e) => handleTriggerKeyDown(dropdownKey, e)}
+                    className={cn(
+                      "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                      isOpen || isActive
+                        ? "text-white"
+                        : "text-white/85 hover:text-white",
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown
                       className={cn(
-                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
-                        isOpen || isActive
-                          ? "text-white"
-                          : "text-white/85 hover:text-white",
+                        "h-3.5 w-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
+                        isOpen
+                          ? "rotate-180 text-emerald-300"
+                          : "text-white/70 group-hover:text-white/90",
                       )}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={cn(
-                          "h-3.5 w-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
-                          isOpen
-                            ? "rotate-180 text-emerald-300"
-                            : "text-white/70 group-hover:text-white/90",
-                        )}
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  ) : (
-                    <button
-                      ref={(el) => {
-                        triggerRefs.current[dropdownKey] = el;
-                      }}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-haspopup="menu"
-                      aria-current={isActive ? "page" : undefined}
-                      onFocus={() => moveIndicatorTo(item.label)}
-                      onClick={() => {
-                        if (isOpen) {
-                          closeDesktopDropdown();
-                        } else {
-                          openDropdownMenu(dropdownKey);
-                        }
-                      }}
-                      onKeyDown={(e) => handleTriggerKeyDown(dropdownKey, e)}
-                      className={cn(
-                        "group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-normal tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
-                        isOpen || isActive
-                          ? "text-white"
-                          : "text-white/85 hover:text-white",
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={cn(
-                          "h-3.5 w-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
-                          isOpen
-                            ? "rotate-180 text-emerald-300"
-                            : "text-white/70 group-hover:text-white/90",
-                        )}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  )}
+                      aria-hidden="true"
+                    />
+                  </Link>
 
                   {renderDesktopDropdown(dropdownKey)}
                 </li>
@@ -985,7 +951,7 @@ export function Navbar() {
                     }
                   }}
                 >
-                  {dropdownKey === "contact" ? (
+                  {dropdownKey === "contact" || dropdownKey === "services" ? (
                     <Link
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
@@ -1005,33 +971,46 @@ export function Navbar() {
                     </Link>
                   ) : (
                     <>
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-current={isActive ? "page" : undefined}
-                        onClick={() =>
-                          setMobileOpenDropdown((prev) =>
-                            prev === dropdownKey ? null : dropdownKey,
-                          )
-                        }
-                        className={cn(
-                          "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
-                          isActive
-                            ? "bg-white/[0.12] text-white"
-                            : "text-white/90 hover:bg-white/10",
-                        )}
-                      >
-                        <span>{item.label}</span>
-                        <ChevronDown
+                      <div className="flex items-center justify-between">
+                        <Link
+                          href={item.href}
+                          aria-current={isActive ? "page" : undefined}
+                          onClick={() => {
+                            setActiveHash("");
+                            setMobileOpenDropdown(null);
+                            setMobileMenuOpen(false);
+                          }}
                           className={cn(
-                            "h-4 w-4 transition-transform duration-200 motion-reduce:transition-none",
-                            isOpen
-                              ? "rotate-180 text-emerald-300"
-                              : "text-white/60",
+                            "flex-1 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                            isActive
+                              ? "bg-white/[0.12] text-white"
+                              : "text-white/90 hover:bg-white/10",
                           )}
-                          aria-hidden="true"
-                        />
-                      </button>
+                        >
+                          <span>{item.label}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label={`Toggle ${item.label} menu`}
+                          aria-expanded={isOpen}
+                          onClick={() =>
+                            setMobileOpenDropdown((prev) =>
+                              prev === dropdownKey ? null : dropdownKey,
+                            )
+                          }
+                          className="ml-1 flex h-9 w-9 items-center justify-center rounded-xl text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+                        >
+                          <ChevronDown
+                            className={cn(
+                              "h-4 w-4 transition-transform duration-200 motion-reduce:transition-none",
+                              isOpen
+                                ? "rotate-180 text-emerald-300"
+                                : "text-white/60",
+                            )}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
                       {renderMobileDropdown(dropdownKey)}
                     </>
                   )}

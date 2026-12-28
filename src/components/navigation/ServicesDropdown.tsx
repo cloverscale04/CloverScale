@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
+  Bot,
   Code2,
   Megaphone,
   Search,
@@ -16,10 +17,11 @@ import { cn } from "@/lib/utils";
 const SERVICE_ICONS: Record<ServiceIconKey, typeof Code2> = {
   "app-development": Smartphone,
   "fullstack-web-development": Code2,
-  "shopify-ecommerce-development": ShoppingBag,
+  "shopify-ecommerce": ShoppingBag,
   "performance-marketing": TrendingUp,
-  "social-media-marketing": Megaphone,
+  "ai-automation": Bot,
   "seo-organic-growth": Search,
+  "social-media-marketing": Megaphone,
 };
 
 interface ServicesDropdownProps {
@@ -65,8 +67,13 @@ export function ServicesDropdown({
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium text-white">
-                      {service.title}
+                    <span className="flex items-center gap-2 text-sm font-medium text-white">
+                      <span>{service.title}</span>
+                      {service.comingSoon && (
+                        <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                          Coming Soon
+                        </span>
+                      )}
                     </span>
                     <span className="block text-xs text-white/60">
                       {service.subtitle}
@@ -118,7 +125,14 @@ export function ServicesDropdown({
 
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2 text-sm font-semibold text-neutral-900">
-                    <span>{service.title}</span>
+                    <span className="flex items-center gap-2">
+                      <span>{service.title}</span>
+                      {service.comingSoon && (
+                        <span className="rounded-full bg-emerald-950/10 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
+                          Coming Soon
+                        </span>
+                      )}
+                    </span>
                     <ArrowUpRight
                       className="h-3.5 w-3.5 shrink-0 -translate-x-1 text-emerald-700 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
                       aria-hidden="true"

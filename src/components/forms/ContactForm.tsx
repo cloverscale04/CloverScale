@@ -261,7 +261,7 @@ export function ContactForm() {
           </span>
         </span>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {SERVICES_LIST.map((service) => {
+          {SERVICES_LIST.filter((s) => !s.comingSoon).map((service) => {
             const isSelected = selectedServices.includes(service.title);
             return (
               <button

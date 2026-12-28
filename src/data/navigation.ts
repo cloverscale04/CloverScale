@@ -1,10 +1,11 @@
 export type ServiceIconKey =
   | "app-development"
   | "fullstack-web-development"
-  | "shopify-ecommerce-development"
+  | "shopify-ecommerce"
   | "performance-marketing"
-  | "social-media-marketing"
-  | "seo-organic-growth";
+  | "ai-automation"
+  | "seo-organic-growth"
+  | "social-media-marketing";
 
 export type ContactIconKey = "instagram" | "facebook" | "linkedin" | "email";
 
@@ -22,6 +23,7 @@ export interface ServiceItem {
   subtitle: string;
   href: string;
   icon: ServiceIconKey;
+  comingSoon?: boolean;
 }
 
 export interface ContactItem {
@@ -42,7 +44,7 @@ export const NAV_LINKS: readonly NavItem[] = [
   { label: "About", href: "/about" },
   {
     label: "Services",
-    href: "/#services",
+    href: "/services",
     hasDropdown: true,
     dropdown: "services",
   },
@@ -57,39 +59,46 @@ export const NAV_LINKS: readonly NavItem[] = [
 export const SERVICES_LIST: readonly ServiceItem[] = [
   {
     title: "App Development",
-    subtitle: "Native & cross-platform mobile and web applications",
-    href: "/#service-app-development",
+    subtitle: "Mobile applications built around real business needs",
+    href: "/services/app-development",
     icon: "app-development",
   },
   {
     title: "Full-Stack Web Development",
-    subtitle: "Custom websites, scalable web apps & modern architecture",
-    href: "/#service-fullstack-web-development",
+    subtitle: "Powerful websites and web applications, built end to end",
+    href: "/services/fullstack-web-development",
     icon: "fullstack-web-development",
   },
   {
-    title: "Shopify & E-commerce Development",
-    subtitle: "Custom storefronts, checkout flows & e-commerce integrations",
-    href: "/#service-shopify-ecommerce-development",
-    icon: "shopify-ecommerce-development",
+    title: "Shopify & E-commerce",
+    subtitle: "Custom storefronts and seamless e-commerce experiences",
+    href: "/services/shopify-ecommerce",
+    icon: "shopify-ecommerce",
   },
   {
     title: "Performance Marketing",
-    subtitle: "Data-driven acquisition, paid media & measurable ROI growth",
-    href: "/#service-performance-marketing",
+    subtitle: "Data-driven Google and Meta advertising campaigns",
+    href: "/services/performance-marketing",
     icon: "performance-marketing",
   },
   {
-    title: "Social Media Marketing",
-    subtitle: "Strategic content, brand voice & audience growth",
-    href: "/#service-social-media-marketing",
-    icon: "social-media-marketing",
+    title: "AI Automation",
+    subtitle: "Intelligent automation for workflows and operations",
+    href: "/services/ai-automation",
+    icon: "ai-automation",
   },
   {
     title: "SEO & Organic Growth",
-    subtitle: "Technical SEO, content strategy & sustainable search visibility",
-    href: "/#service-seo-organic-growth",
+    subtitle: "Building search visibility and sustainable organic discovery",
+    href: "/services/seo-organic-growth",
     icon: "seo-organic-growth",
+  },
+  {
+    title: "Social Media Marketing",
+    subtitle: "Creative content and social strategy — Coming Soon",
+    href: "/services/social-media-marketing",
+    icon: "social-media-marketing",
+    comingSoon: true,
   },
 ] as const;
 
