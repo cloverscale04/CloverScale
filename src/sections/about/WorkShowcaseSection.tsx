@@ -244,9 +244,7 @@ export function WorkShowcaseSection() {
                 Shopify Theme Development
               </h3>
               <p className="mt-3 text-[13px] leading-relaxed text-[#a9bdb2]">
-                Contributed Shopify theme development for Swarcanvas under
-                Profit Panther—refining mobile-first storefront layouts,
-                navigation, and visual merchandising.
+                Sole Developer responsible for designing and implementing Swarcanvas’s Shopify storefront under Profit Panther, building responsive mobile-first layouts, intuitive navigation, and polished product merchandising experiences.
               </p>
               <div className="mt-5">
                 <a
@@ -298,9 +296,7 @@ export function WorkShowcaseSection() {
                 Shopify Theme Development
               </h3>
               <p className="mt-3 text-[13px] leading-relaxed text-[#a9bdb2]">
-                Contributed Shopify theme development for Briohive under Profit
-                Panther, shaping collection-led storefront sections and apparel
-                browsing layouts.
+                Sole Developer of the Shopify theme for Briohive under Profit Panther, independently building collection-led storefront sections and apparel browsing layouts.
               </p>
               <div className="mt-5">
                 <a

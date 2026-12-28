@@ -9,6 +9,8 @@ import { LOGO_3D_SHAPES } from "@/data/logo3dPaths";
 
 function Logo3DMesh({ hovered }: { hovered: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
+  const meshRef = useRef<THREE.Mesh>(null);
+  const angleRef = useRef(0);
   const reducedMotionRef = useRef(false);
 
   const texture = useTexture("/images/brand/logo-transparent.png", (tex) => {
@@ -57,7 +59,6 @@ function Logo3DMesh({ hovered }: { hovered: boolean }) {
 
     // Map exact (u, v) coordinates from logo-transparent.png onto front, back, and sides
     const pos = geo.getAttribute("position");
-    const norm = geo.getAttribute("normal");
     if (pos) {
       const uvs = new Float32Array(pos.count * 2);
       const normWidth = 5.6;
@@ -66,13 +67,8 @@ function Logo3DMesh({ hovered }: { hovered: boolean }) {
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i);
         const vy = pos.getY(i);
-        let u = vx / normWidth + 0.5;
+        const u = vx / normWidth + 0.5;
         const v = 0.5 + vy / normHeight;
-
-        // Un-mirror back face so CLOVERSCALE reads cleanly from both sides
-        if (norm && norm.getZ(i) < -0.5) {
-          u = 1 - u;
-        }
 
         uvs[i * 2] = Math.min(1, Math.max(0, u));
         uvs[i * 2 + 1] = Math.min(1, Math.max(0, v));
@@ -93,16 +89,23 @@ function Logo3DMesh({ hovered }: { hovered: boolean }) {
 
   useFrame((state, delta) => {
     const group = groupRef.current;
-    if (!group || reducedMotionRef.current) return;
+    const mesh = meshRef.current;
+    if (!group || !mesh || reducedMotionRef.current) return;
 
     const speed = hovered ? 0.9 : 0.42;
-    group.rotation.y += delta * speed;
+    angleRef.current += delta * speed;
+
+    // Keep the un-mirrored front face oriented toward the viewer during the back half of 360° rotation
+    const isBackHalf = Math.cos(angleRef.current) < 0;
+    mesh.rotation.y = isBackHalf ? Math.PI : 0;
+
+    group.rotation.y = angleRef.current;
     group.rotation.x = Math.sin(state.clock.elapsedTime * 0.65) * 0.08;
   });
 
   return (
     <group ref={groupRef}>
-      <mesh geometry={geometry}>
+      <mesh ref={meshRef} geometry={geometry}>
         <meshStandardMaterial
           map={texture}
           color="#ffffff"

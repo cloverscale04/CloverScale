@@ -82,20 +82,21 @@ export function AboutHero() {
     <section
       ref={containerRef}
       aria-labelledby="about-hero-heading"
-      className="relative overflow-hidden pb-20 pt-32 sm:pb-28 sm:pt-36 lg:pb-32 lg:pt-44"
-      style={{
-        background:
-          "linear-gradient(175deg, #050706 0%, #071C13 55%, #050706 100%)",
-      }}
+      className="relative overflow-hidden bg-[#050706] pb-20 pt-32 sm:pb-28 sm:pt-36 lg:pb-32 lg:pt-44"
     >
-      {/* Subtle 3D perspective emerald lighting */}
+      {/* Background banner.png with balanced dark-emerald scrim for text legibility */}
+      <Image
+        src="/images/about/banner.png"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        quality={90}
+        className="pointer-events-none object-cover object-center"
+      />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-10 h-[440px] w-[780px] -translate-x-1/2 rounded-full opacity-40 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(16, 59, 39, 0.85) 0%, rgba(16, 185, 129, 0.12) 45%, transparent 72%)",
-        }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050706]/75 via-[#050706]/50 to-[#050706]"
       />
       <div
         aria-hidden="true"

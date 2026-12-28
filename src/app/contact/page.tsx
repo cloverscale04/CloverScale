@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "Contact Us — CloverScale",
   description:
     "Discuss your digital product, Shopify storefront, or growth marketing requirements with CloverScale.",
+  alternates: {
+    canonical: "https://cloverscale.in/contact",
+  },
 };
 
 const SOCIAL_ICON_MAP = {
