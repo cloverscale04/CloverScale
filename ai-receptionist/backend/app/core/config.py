@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     database_url_unpooled: SecretStr | None = None
 
+    # Server-to-server token for Next.js -> FastAPI /api/internal/* calls.
+    backend_service_token: SecretStr | None = None
+
     # Conservative pool defaults suited for Neon serverless PostgreSQL.
     db_pool_size: int = 5
     db_max_overflow: int = 5
@@ -131,7 +134,12 @@ class Settings(BaseSettings):
                 normalized.append(origin)
         return ",".join(normalized)
 
-    @field_validator("database_url", "database_url_unpooled", mode="before")
+    @field_validator(
+        "database_url",
+        "database_url_unpooled",
+        "backend_service_token",
+        mode="before",
+    )
     @classmethod
     def blank_url_to_none(cls, value: str | SecretStr | None) -> str | SecretStr | None:
         if isinstance(value, str) and not value.strip():

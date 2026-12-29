@@ -7,6 +7,8 @@ import {
   ZohoMailIcon,
 } from "@/components/icons/SocialIcons";
 import { DIRECT_CONTACT_DETAILS } from "@/data/contact";
+import { AfterSendSection } from "@/sections/contact/AfterSendSection";
+import { BriefGuideSection } from "@/sections/contact/BriefGuideSection";
 
 export const metadata: Metadata = {
   title: "Contact Us — CloverScale",
@@ -154,6 +156,9 @@ export default function ContactPage() {
             </div>
           </aside>
         </div>
+
+        <AfterSendSection />
+        <BriefGuideSection />
       </div>
     </section>
   );

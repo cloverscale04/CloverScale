@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.api.router import api_router
+from app.api.routes.internal_account import router as internal_account_router
 from app.core.config import Settings, settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
@@ -68,6 +69,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     )
 
     application.include_router(api_router, prefix=cfg.api_v1_prefix)
+    application.include_router(internal_account_router)
 
     @application.get(
         "/",

@@ -11,6 +11,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { ChevronDown, Menu, User, X } from "lucide-react";
 import { type DropdownKey, NAV_LINKS } from "@/data/navigation";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -77,6 +78,7 @@ function getActiveNavLabel(pathname: string, hash: string): string | null {
  */
 export function Navbar() {
   const pathname = usePathname();
+  const { data: session, status: sessionStatus } = useSession();
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -890,16 +892,58 @@ export function Navbar() {
           })}
         </ul>
 
-        {/* Right: Account & Mobile Toggle (Cart icon removed) */}
+        {/* Right: Role-aware Account Icon & Mobile Toggle */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/#account"
-            aria-label="Account"
-            title="Account"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-400/20 bg-[#071C13]/75 text-white/90 backdrop-blur-xl transition-colors duration-200 hover:bg-[#0B2A1C] hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none"
-          >
-            <User className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          {(() => {
+            const role = session?.user?.role;
+            const accountHref =
+              sessionStatus === "authenticated"
+                ? role === "super_admin"
+                  ? "/admin"
+                  : role === "team_member"
+                    ? "/team"
+                    : "/dashboard"
+                : sessionStatus === "loading"
+                  ? "/account"
+                  : "/login";
+
+            const accountLabel =
+              sessionStatus === "authenticated"
+                ? "Open Workspace"
+                : sessionStatus === "loading"
+                  ? "Checking session"
+                  : "Sign in";
+
+            return (
+              <Link
+                href={accountHref}
+                aria-label={accountLabel}
+                title={accountLabel}
+                className={cn(
+                  "relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-emerald-400/20 bg-[#071C13]/75 text-white/90 backdrop-blur-xl transition-colors duration-200 hover:bg-[#0B2A1C] hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                  sessionStatus === "loading" && "animate-pulse",
+                )}
+              >
+                {sessionStatus === "authenticated" && session?.user?.image ? (
+                  <Image
+                    src={session.user.image}
+                    alt={session.user.name ?? "Account"}
+                    width={36}
+                    height={36}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <User className="h-4 w-4" aria-hidden="true" />
+                )}
+                {sessionStatus === "authenticated" && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#071C13]"
+                  />
+                )}
+              </Link>
+            );
+          })()}
 
           <button
             type="button"

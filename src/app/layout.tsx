@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { SmoothScrollProvider } from "@/components/animations/SmoothScrollProvider";
 import { TechMarquee } from "@/components/animations/TechMarquee";
+import { AuthSessionProvider } from "@/components/auth/AuthSessionProvider";
 import { Footer } from "@/components/footer/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
 import { StickyCallButton } from "@/components/ui/StickyCallButton";
@@ -107,13 +108,15 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        <SmoothScrollProvider>
-          <Navbar />
-          <main>{children}</main>
-          <TechMarquee />
-          <Footer />
-          <StickyCallButton />
-        </SmoothScrollProvider>
+        <AuthSessionProvider>
+          <SmoothScrollProvider>
+            <Navbar />
+            <main>{children}</main>
+            <TechMarquee />
+            <Footer />
+            <StickyCallButton />
+          </SmoothScrollProvider>
+        </AuthSessionProvider>
       </body>
     </html>
   );
