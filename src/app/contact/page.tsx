@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ContactForm } from "@/components/forms/ContactForm";
 import {
   FacebookIcon,
@@ -27,24 +28,22 @@ const SOCIAL_ICON_MAP = {
 
 export default function ContactPage() {
   return (
-    <section
-      className="relative min-h-screen overflow-hidden pb-20 pt-28 sm:pt-32 lg:pb-24 lg:pt-36"
-      style={{
-        background:
-          "linear-gradient(180deg, #050706 0%, #071911 45%, #050706 100%)",
-      }}
-    >
-      {/* Subtle ambient emerald glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[760px] -translate-x-1/2 rounded-full opacity-30 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(16, 59, 39, 0.75) 0%, transparent 72%)",
-        }}
-      />
+    <section className="relative min-h-screen overflow-hidden bg-[#050706] pb-20 pt-28 sm:pt-32 lg:pb-24 lg:pt-36">
+      {/* Full-page background.png */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+        <Image
+          src="/images/about/background.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          quality={90}
+          className="object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050706]/72 via-[#050706]/60 to-[#050706]/85" />
+      </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-16">
         {/* Introductory Heading */}
         <div className="max-w-xl">
           <h1 className="text-2xl font-normal tracking-[-0.02em] text-white sm:text-3xl lg:text-[2.15rem]">

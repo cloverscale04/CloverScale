@@ -13,6 +13,7 @@ import {
   PLACEHOLDER_EMAIL,
   SERVICES_LIST,
 } from "@/data/navigation";
+import { FooterAccordion } from "./FooterAccordion";
 import { FooterLogo3D } from "./FooterLogo3D";
 import { FooterSpotlight } from "./FooterSpotlight";
 
@@ -34,69 +35,63 @@ const SOCIAL_LINKS = [
 ] as const;
 
 /**
- * Premium dark-green agency footer with 4 balanced columns,
- * interactive emerald spotlight, and legal bar.
+ * Premium dark-green agency footer with centered mobile layout & accordions,
+ * 4 balanced desktop columns, 3D logo, and legal bar.
  */
 export function Footer() {
+  const quickLinks = NAV_LINKS.map((item) => ({
+    label: item.label,
+    href: item.href,
+  }));
+
+  const serviceLinks = SERVICES_LIST.map((service) => ({
+    label: service.title,
+    href: service.href,
+  }));
+
   return (
     <FooterSpotlight>
-      <div className="mx-auto max-w-6xl px-6 pb-10 pt-16 sm:px-8 lg:pt-20">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          {/* Column 1 — Brand */}
-          <div data-footer-reveal className="lg:col-span-4 lg:pr-6">
-            <FooterLogo3D />
+      <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-14 sm:px-8 lg:px-12 lg:pt-20 xl:px-16">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* Column 1 — Brand (Centered on mobile) */}
+          <div
+            data-footer-reveal
+            className="flex flex-col items-center text-center sm:items-start sm:text-left lg:col-span-4 lg:pr-6"
+          >
+            <div className="mx-auto sm:mx-0">
+              <FooterLogo3D />
+            </div>
 
-            <p className="mt-5 max-w-xs text-[13px] font-normal leading-relaxed text-[#9fb3a7]">
+            <p className="mt-4 max-w-xs text-[13px] font-normal leading-relaxed text-[#9fb3a7]">
               Building digital experiences and growth strategies that move
               brands forward.
             </p>
           </div>
 
-          {/* Column 2 — Quick Links */}
-          <div data-footer-reveal className="lg:col-span-2">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300/85">
-              Quick Links
-            </h2>
-            <ul className="mt-4 space-y-2.5">
-              {NAV_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="text-[13px] font-normal text-[#c7d4cc] transition-colors duration-200 hover:text-emerald-300"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Column 2 — Quick Links (Accordion on mobile) */}
+          <FooterAccordion
+            title="Quick Links"
+            links={quickLinks}
+            className="lg:col-span-2"
+          />
 
-          {/* Column 3 — Our Services */}
-          <div data-footer-reveal className="lg:col-span-3">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300/85">
-              Our Services
-            </h2>
-            <ul className="mt-4 space-y-2.5">
-              {SERVICES_LIST.map((service) => (
-                <li key={service.title}>
-                  <Link
-                    href={service.href}
-                    className="text-[13px] font-normal text-[#c7d4cc] transition-colors duration-200 hover:text-emerald-300"
-                  >
-                    {service.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Column 3 — Our Services (Accordion on mobile) */}
+          <FooterAccordion
+            title="Our Services"
+            links={serviceLinks}
+            className="lg:col-span-3"
+          />
 
-          {/* Column 4 — Connect With Us */}
-          <div data-footer-reveal className="lg:col-span-3">
+          {/* Column 4 — Connect With Us (Centered on mobile) */}
+          <div
+            data-footer-reveal
+            className="flex flex-col items-center text-center sm:items-start sm:text-left lg:col-span-3"
+          >
             <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300/85">
               Connect With Us
             </h2>
 
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-4 flex items-center justify-center gap-3 sm:justify-start">
               {SOCIAL_LINKS.map((social) => {
                 const Icon = social.icon;
 
@@ -141,10 +136,10 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright Bar */}
+        {/* Bottom Copyright Bar (Centered on mobile) */}
         <div
           data-footer-reveal
-          className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-7 text-xs text-[#8da195] sm:flex-row sm:items-center"
+          className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center text-xs text-[#8da195] sm:mt-14 sm:flex-row sm:text-left"
         >
           <p>© 2026 CloverScale. All rights reserved.</p>
 

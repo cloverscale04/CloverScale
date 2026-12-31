@@ -6,7 +6,6 @@ import {
   Bot,
   Code2,
   Megaphone,
-  Search,
   ShoppingBag,
   Smartphone,
   TrendingUp,
@@ -20,7 +19,6 @@ const SERVICE_ICONS: Record<ServiceIconKey, typeof Code2> = {
   "shopify-ecommerce": ShoppingBag,
   "performance-marketing": TrendingUp,
   "ai-automation": Bot,
-  "seo-organic-growth": Search,
   "social-media-marketing": Megaphone,
 };
 

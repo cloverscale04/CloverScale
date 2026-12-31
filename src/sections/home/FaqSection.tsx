@@ -32,7 +32,7 @@ export function FaqSection() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
           {/* Left Column — Editorial Heading, Supporting Copy & Contact CTA */}
           <div className="lg:sticky lg:top-28 lg:col-span-5">

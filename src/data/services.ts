@@ -39,15 +39,6 @@ export const SERVICES_DATA: readonly ServiceDetail[] = [
   },
   {
     number: "04",
-    slug: "performance-marketing",
-    title: "Performance Marketing",
-    description: "Data-driven Google and Meta advertising campaigns.",
-    image: "/images/services/performance-marketing.png",
-    width: 1672,
-    height: 941,
-  },
-  {
-    number: "05",
     slug: "ai-automation",
     title: "AI Automation",
     description:
@@ -57,16 +48,17 @@ export const SERVICES_DATA: readonly ServiceDetail[] = [
     height: 941,
   },
   {
-    number: "06",
-    slug: "seo-organic-growth",
-    title: "SEO & Organic Growth",
-    description: "Building search visibility and sustainable organic discovery.",
-    image: "/images/services/seo-organic-growth.png",
+    number: "05",
+    slug: "performance-marketing",
+    title: "Performance Marketing",
+    description: "Data-driven Google and Meta advertising campaigns.",
+    image: "/images/services/performance-marketing.png",
     width: 1672,
     height: 941,
+    comingSoon: true,
   },
   {
-    number: "07",
+    number: "06",
     slug: "social-media-marketing",
     title: "Social Media Marketing",
     description:

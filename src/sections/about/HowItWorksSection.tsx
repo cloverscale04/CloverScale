@@ -123,7 +123,7 @@ export function HowItWorksSection() {
       aria-labelledby="how-heading"
       className="relative overflow-hidden border-t border-white/10 bg-[#050706] py-20 sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-6xl px-6 sm:px-8">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-16">
         <div className="max-w-2xl">
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-emerald-400/85">
             How CloverScale Works

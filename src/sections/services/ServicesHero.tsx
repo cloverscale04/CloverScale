@@ -82,7 +82,7 @@ export function ServicesHero() {
       aria-labelledby="services-hero-heading"
       className="relative z-10 pb-14 pt-32 sm:pb-20 sm:pt-36 lg:pb-24 lg:pt-44"
     >
-      <div className="mx-auto max-w-6xl px-6 sm:px-8">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-16">
         <p
           data-svc-eyebrow
           className="text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400/85"

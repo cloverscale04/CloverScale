@@ -12,10 +12,9 @@ const GRID_SPANS: Record<string, string> = {
   "app-development": "lg:col-span-7",
   "fullstack-web-development": "lg:col-span-5",
   "shopify-ecommerce": "lg:col-span-5",
-  "performance-marketing": "lg:col-span-7",
-  "ai-automation": "lg:col-span-6",
-  "seo-organic-growth": "lg:col-span-6",
-  "social-media-marketing": "lg:col-span-12",
+  "ai-automation": "lg:col-span-7",
+  "performance-marketing": "lg:col-span-6",
+  "social-media-marketing": "lg:col-span-6",
 };
 
 function ServiceCard({
@@ -26,7 +25,7 @@ function ServiceCard({
   spanClass: string;
 }) {
   const cardRef = useRef<HTMLAnchorElement>(null);
-  const isFeaturedWide = service.slug === "social-media-marketing";
+  const isFeaturedWide = false;
 
   useEffect(() => {
     const card = cardRef.current;
@@ -248,7 +247,7 @@ export function ServicesGrid() {
       aria-label="CloverScale Services"
       className="relative z-10 pb-24 sm:pb-28 lg:pb-32"
     >
-      <div className="mx-auto max-w-6xl px-6 sm:px-8">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
           {SERVICES_DATA.map((service) => (
             <ServiceCard

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { LiquidEmeraldBackdrop } from "@/components/animations/LiquidEmeraldBackdrop";
 import { getServiceBySlug, SERVICES_DATA } from "@/data/services";
 import { ServiceDetailHero } from "@/sections/services/ServiceDetailHero";
+import { AppDevExperience } from "@/sections/services/app-development/AppDevExperience";
+import { WebDevExperience } from "@/sections/services/web-development/WebDevExperience";
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -47,6 +49,8 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
     <div className="relative min-h-[82vh] overflow-hidden bg-[#050706]">
       <LiquidEmeraldBackdrop />
       <ServiceDetailHero service={service} />
+      {service.slug === "app-development" && <AppDevExperience />}
+      {service.slug === "fullstack-web-development" && <WebDevExperience />}
     </div>
   );
 }

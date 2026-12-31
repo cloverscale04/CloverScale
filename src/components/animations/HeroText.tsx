@@ -95,7 +95,7 @@ export function HeroText() {
   return (
     <div
       ref={containerRef}
-      className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-end px-4 pb-12 pt-24 sm:items-center sm:px-8 sm:pb-0 sm:pt-16"
+      className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-end px-5 pb-12 pt-24 sm:items-center sm:px-8 sm:pb-0 sm:pt-16 lg:px-12 xl:px-16"
     >
       <div className="max-w-lg lg:max-w-xl">
         <h1 className="text-2xl font-normal leading-[1.2] tracking-[-0.02em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-3xl lg:text-[2.35rem]">

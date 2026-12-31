@@ -734,7 +734,7 @@ export function Navbar() {
       <nav
         ref={navRef}
         aria-label="Primary Navigation"
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-8"
+        className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:h-20 sm:px-8 lg:px-12 xl:px-16"
       >
         {/* Left: CloverScale Logo */}
         <Link
@@ -920,7 +920,7 @@ export function Navbar() {
                 aria-label={accountLabel}
                 title={accountLabel}
                 className={cn(
-                  "relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-emerald-400/20 bg-[#071C13]/75 text-white/90 backdrop-blur-xl transition-colors duration-200 hover:bg-[#0B2A1C] hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none",
+                  "relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-emerald-400/25 bg-[#071C13]/75 text-white/90 backdrop-blur-xl transition-colors duration-200 hover:bg-[#0B2A1C] hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 motion-reduce:transition-none sm:h-11 sm:w-11",
                   sessionStatus === "loading" && "animate-pulse",
                 )}
               >
@@ -928,12 +928,12 @@ export function Navbar() {
                   <Image
                     src={session.user.image}
                     alt={session.user.name ?? "Account"}
-                    width={36}
-                    height={36}
+                    width={44}
+                    height={44}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <User className="h-4 w-4" aria-hidden="true" />
+                  <User className="h-[18px] w-[18px] sm:h-5 sm:w-5" aria-hidden="true" />
                 )}
                 {sessionStatus === "authenticated" && (
                   <span

@@ -4,7 +4,6 @@ export type ServiceIconKey =
   | "shopify-ecommerce"
   | "performance-marketing"
   | "ai-automation"
-  | "seo-organic-growth"
   | "social-media-marketing";
 
 export type ContactIconKey = "instagram" | "facebook" | "linkedin" | "email";
@@ -76,22 +75,17 @@ export const SERVICES_LIST: readonly ServiceItem[] = [
     icon: "shopify-ecommerce",
   },
   {
-    title: "Performance Marketing",
-    subtitle: "Data-driven Google and Meta advertising campaigns",
-    href: "/services/performance-marketing",
-    icon: "performance-marketing",
-  },
-  {
     title: "AI Automation",
     subtitle: "Intelligent automation for workflows and operations",
     href: "/services/ai-automation",
     icon: "ai-automation",
   },
   {
-    title: "SEO & Organic Growth",
-    subtitle: "Building search visibility and sustainable organic discovery",
-    href: "/services/seo-organic-growth",
-    icon: "seo-organic-growth",
+    title: "Performance Marketing",
+    subtitle: "Google & Meta advertising campaigns — Coming Soon",
+    href: "/services/performance-marketing",
+    icon: "performance-marketing",
+    comingSoon: true,
   },
   {
     title: "Social Media Marketing",
